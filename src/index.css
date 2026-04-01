@@ -1,1 +1,323 @@
 @import "tailwindcss";
+
+/* ===== Windows 2000 Design System ===== */
+@layer base {
+  :root {
+    --win-bg: #d4d0c8;
+    --win-surface: #d4d0c8;
+    --win-white: #ffffff;
+    --win-title-start: #0a246a;
+    --win-title-end: #a6caf0;
+    --win-title-text: #ffffff;
+    --win-blue: #0055e5;
+    --win-border-light: #ffffff;
+    --win-border-mid: #808080;
+    --win-border-dark: #404040;
+    --win-border-mid2: #c0c0c0;
+    --win-text: #000000;
+    --win-text-gray: #808080;
+    --win-selected: #0a246a;
+    --win-selected-text: #ffffff;
+    --win-btn-face: #d4d0c8;
+    --win-highlight: #316ac5;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--win-bg);
+    color: var(--win-text);
+    font-family: 'Tahoma', 'MS Sans Serif', Arial, sans-serif;
+    font-size: 11px;
+    overflow: hidden;
+  }
+}
+
+/* ===== Win2K Panel Borders ===== */
+.win-raised {
+  border: 2px solid;
+  border-color: var(--win-border-light) var(--win-border-dark) var(--win-border-dark) var(--win-border-light);
+  box-shadow: inset 1px 1px 0 var(--win-border-mid2), inset -1px -1px 0 var(--win-border-mid);
+}
+
+.win-sunken {
+  border: 2px solid;
+  border-color: var(--win-border-dark) var(--win-border-light) var(--win-border-light) var(--win-border-dark);
+  box-shadow: inset 1px 1px 0 var(--win-border-mid), inset -1px -1px 0 var(--win-border-mid2);
+}
+
+.win-flat-border {
+  border: 1px solid var(--win-border-mid);
+}
+
+/* ===== Win2K Window Panel ===== */
+.win-window {
+  background: var(--win-surface);
+  border: 2px solid;
+  border-color: var(--win-border-light) var(--win-border-dark) var(--win-border-dark) var(--win-border-light);
+  box-shadow: 1px 1px 0 var(--win-border-mid2), inset 1px 1px 0 var(--win-border-mid2);
+}
+
+/* ===== Win2K Title Bar ===== */
+.win-titlebar {
+  background: linear-gradient(to right, var(--win-title-start), var(--win-title-end));
+  color: var(--win-title-text);
+  padding: 3px 6px;
+  font-weight: bold;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+}
+
+/* ===== Win2K Button ===== */
+.win-btn {
+  background: var(--win-btn-face);
+  border: 2px solid;
+  border-color: var(--win-border-light) var(--win-border-dark) var(--win-border-dark) var(--win-border-light);
+  box-shadow: inset 1px 1px 0 var(--win-border-mid2), inset -1px -1px 0 var(--win-border-mid);
+  padding: 3px 10px;
+  font-family: 'Tahoma', Arial, sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--win-text);
+  min-width: 75px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.win-btn:hover {
+  background: #e8e4dc;
+}
+
+.win-btn:active {
+  border-color: var(--win-border-dark) var(--win-border-light) var(--win-border-light) var(--win-border-dark);
+  box-shadow: inset -1px -1px 0 var(--win-border-mid2), inset 1px 1px 0 var(--win-border-mid);
+  padding: 4px 9px 2px 11px;
+}
+
+/* Primary / Default button */
+.win-btn-primary {
+  border: 3px solid;
+  border-color: var(--win-border-light) var(--win-border-dark) var(--win-border-dark) var(--win-border-light);
+  box-shadow: inset 1px 1px 0 var(--win-border-mid2), inset -1px -1px 0 var(--win-border-mid);
+  background: var(--win-btn-face);
+}
+
+/* ===== Win2K Input ===== */
+.win-input {
+  background: var(--win-white);
+  border: 2px solid;
+  border-color: var(--win-border-dark) var(--win-border-light) var(--win-border-light) var(--win-border-dark);
+  box-shadow: inset 1px 1px 0 var(--win-border-mid), inset -1px -1px 0 var(--win-border-mid2);
+  padding: 2px 4px;
+  font-family: 'Tahoma', Arial, sans-serif;
+  font-size: 11px;
+  color: var(--win-text);
+  outline: none;
+  width: 100%;
+}
+
+.win-input:focus {
+  outline: 1px dotted #000;
+  outline-offset: -3px;
+}
+
+/* ===== Win2K Select ===== */
+.win-select {
+  background: var(--win-white);
+  border: 2px solid;
+  border-color: var(--win-border-dark) var(--win-border-light) var(--win-border-light) var(--win-border-dark);
+  box-shadow: inset 1px 1px 0 var(--win-border-mid), inset -1px -1px 0 var(--win-border-mid2);
+  padding: 2px 4px;
+  font-family: 'Tahoma', Arial, sans-serif;
+  font-size: 11px;
+  color: var(--win-text);
+  cursor: pointer;
+}
+
+/* ===== Win2K Sidebar (Explorer Bar style) ===== */
+.win-sidebar {
+  background: var(--win-surface);
+  border-right: 2px solid var(--win-border-mid);
+  width: 180px;
+  flex-shrink: 0;
+}
+
+.win-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--win-text);
+  user-select: none;
+}
+
+.win-sidebar-item:hover {
+  background: var(--win-highlight);
+  color: white;
+}
+
+.win-sidebar-item.active {
+  background: var(--win-selected);
+  color: var(--win-selected-text);
+}
+
+/* ===== Win2K Table ===== */
+.win-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.win-table th {
+  background: var(--win-surface);
+  border: 1px solid var(--win-border-mid);
+  padding: 3px 6px;
+  text-align: left;
+  font-weight: bold;
+  cursor: default;
+  box-shadow: inset 0 -2px 0 var(--win-border-dark), inset 0 1px 0 var(--win-border-light), inset 1px 0 0 var(--win-border-light);
+}
+
+.win-table td {
+  border: 1px solid #c0c0c0;
+  padding: 3px 6px;
+  background: var(--win-white);
+}
+
+.win-table tr:hover td {
+  background: #d3e3f7;
+}
+
+.win-table tr.selected td {
+  background: var(--win-selected);
+  color: var(--win-selected-text);
+}
+
+/* ===== Win2K Progress Bar ===== */
+.win-progress {
+  background: var(--win-white);
+  border: 2px solid;
+  border-color: var(--win-border-dark) var(--win-border-light) var(--win-border-light) var(--win-border-dark);
+  height: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.win-progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #3a6ea5 0px,
+    #3a6ea5 8px,
+    #6499cc 8px,
+    #6499cc 10px
+  );
+}
+
+/* ===== Win2K Status Badge ===== */
+.win-badge {
+  display: inline-block;
+  padding: 1px 4px;
+  font-size: 10px;
+  border: 1px solid;
+  border-color: var(--win-border-dark) var(--win-border-light) var(--win-border-light) var(--win-border-dark);
+  background: var(--win-surface);
+}
+
+/* ===== Win2K Scrollbar ===== */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-track {
+  background: var(--win-surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--win-surface);
+  border: 2px solid;
+  border-color: var(--win-border-light) var(--win-border-dark) var(--win-border-dark) var(--win-border-light);
+  box-shadow: inset 1px 1px 0 var(--win-border-mid2), inset -1px -1px 0 var(--win-border-mid);
+}
+::-webkit-scrollbar-corner {
+  background: var(--win-surface);
+}
+::-webkit-scrollbar-button {
+  background: var(--win-surface);
+  border: 2px solid;
+  border-color: var(--win-border-light) var(--win-border-dark) var(--win-border-dark) var(--win-border-light);
+  display: block;
+  height: 16px;
+}
+
+/* ===== Win2K Tab control ===== */
+.win-tab {
+  padding: 3px 12px 4px;
+  background: var(--win-surface);
+  border: 1px solid var(--win-border-mid);
+  border-bottom: none;
+  cursor: pointer;
+  font-size: 11px;
+  margin-right: 2px;
+  position: relative;
+  top: 1px;
+}
+
+.win-tab.active {
+  background: var(--win-white);
+  border-bottom: 1px solid var(--win-white);
+  z-index: 1;
+  font-weight: bold;
+}
+
+/* ===== Win2K Group Box ===== */
+.win-group {
+  border: 1px solid var(--win-border-mid);
+  padding: 8px;
+  position: relative;
+  background: var(--win-surface);
+}
+
+.win-group-label {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  background: var(--win-surface);
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* ===== Status bar ===== */
+.win-statusbar {
+  background: var(--win-surface);
+  border-top: 2px solid;
+  border-color: var(--win-border-mid) var(--win-border-light) var(--win-border-light) var(--win-border-mid);
+  padding: 2px 8px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Recharts override for Windows look */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: #c0c0c0;
+}
+
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: var(--win-surface) !important;
+  border: 2px solid !important;
+  border-color: var(--win-border-light) var(--win-border-dark) var(--win-border-dark) var(--win-border-light) !important;
+  border-radius: 0 !important;
+  font-family: 'Tahoma', Arial, sans-serif !important;
+  font-size: 11px !important;
+  box-shadow: 1px 1px 3px rgba(0,0,0,0.4) !important;
+}
