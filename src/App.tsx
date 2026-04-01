@@ -9,14 +9,10 @@ import {
   DollarSign, 
   Calendar,
   Send,
-  Loader2,
-  ChevronRight,
   Plus,
   CheckCircle2,
   Clock,
   ArrowUpRight,
-  ArrowDownRight,
-  Menu,
   X,
   FileText,
   Users,
@@ -25,21 +21,20 @@ import {
   Briefcase,
   Download,
   Search,
-  Filter,
-  MoreVertical,
   CalendarDays,
   Video,
-  Globe,
   Target,
   Activity,
   Award,
   Zap,
-  Sparkles,
   Camera,
   ArrowRight,
   Bot,
-  Eye,
-  ArrowLeft
+  ArrowLeft,
+  Monitor,
+  Folder,
+  HardDrive,
+  Cpu
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -96,10 +91,10 @@ const COST_DATA = [
 ];
 
 const RISK_DISTRIBUTION = [
-  { name: 'Financial', value: 40, color: '#f97316' },
-  { name: 'Operational', value: 25, color: '#3b82f6' },
-  { name: 'Legal', value: 15, color: '#ef4444' },
-  { name: 'Technical', value: 20, color: '#10b981' },
+  { name: 'Financial', value: 40, color: '#800000' },
+  { name: 'Operational', value: 25, color: '#000080' },
+  { name: 'Legal', value: 15, color: '#800000' },
+  { name: 'Technical', value: 20, color: '#008000' },
 ];
 
 const MOCK_PROJECTS: ProjectData[] = [
@@ -233,48 +228,141 @@ const MOCK_USERS: SystemUser[] = [
   { id: 'u4', name: 'Berkay Baykal', email: 'berkay@accurise.com', role: 'executive', lastActive: 'Now' },
 ];
 
-// --- Components ---
+// ============================================================
+// Win2K Components
+// ============================================================
 
-const SidebarItem = ({ icon: Icon, label, active, onClick }: { icon: any, label: string, active: boolean, onClick: () => void }) => (
+// Title bar icon simulation
+const WinIcon = ({ size = 14, color = '#000080' }: { size?: number, color?: string }) => (
+  <div style={{ width: size, height: size, background: color, display: 'inline-block', flexShrink: 0 }} />
+);
+
+// Win2K window panel with title bar
+const WinPanel = ({ title, icon: Icon, children, className = '', action }: { 
+  title: string, 
+  icon?: any, 
+  children: React.ReactNode, 
+  className?: string,
+  action?: React.ReactNode
+}) => (
+  <div className={`win-window ${className}`} style={{ background: '#d4d0c8' }}>
+    <div className="win-titlebar" style={{ 
+      background: 'linear-gradient(to right, #0a246a, #3a6ea5)',
+      padding: '3px 6px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between'
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+        {Icon && <Icon size={12} style={{ flexShrink: 0 }} />}
+        <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma, Arial' }}>{title}</span>
+      </div>
+      {action && <div>{action}</div>}
+    </div>
+    <div style={{ padding: 8 }}>
+      {children}
+    </div>
+  </div>
+);
+
+const WinBtn = ({ 
+  onClick, 
+  children, 
+  disabled = false, 
+  className = '',
+  style = {}
+}: { 
+  onClick?: () => void, 
+  children: React.ReactNode, 
+  disabled?: boolean, 
+  className?: string,
+  style?: React.CSSProperties
+}) => (
   <button
     onClick={onClick}
-    className={cn(
-      "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200",
-      active 
-        ? "bg-orange-500 text-white shadow-lg shadow-orange-200" 
-        : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-    )}
+    disabled={disabled}
+    className={`win-btn ${className}`}
+    style={{ 
+      opacity: disabled ? 0.5 : 1, 
+      cursor: disabled ? 'not-allowed' : 'pointer',
+      ...style
+    }}
   >
-    <Icon size={20} strokeWidth={active ? 2.5 : 2} />
-    <span className="font-medium text-sm">{label}</span>
-    {active && (
-      <motion.div 
-        layoutId="active-pill"
-        className="ml-auto w-1.5 h-1.5 rounded-full bg-white"
-      />
-    )}
+    {children}
   </button>
 );
 
 const StatCard = ({ title, value, change, icon: Icon, trend }: { title: string, value: string, change: string, icon: any, trend: 'up' | 'down' }) => (
-  <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
-    <div className="flex justify-between items-start mb-4">
-      <div className="p-2.5 bg-slate-50 rounded-lg text-slate-600">
-        <Icon size={20} />
-      </div>
-      <div className={cn(
-        "flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full",
-        trend === 'up' ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
-      )}>
-        {trend === 'up' ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
-        {change}
-      </div>
+  <div className="win-window" style={{ background: '#d4d0c8', padding: 0 }}>
+    <div style={{ 
+      background: 'linear-gradient(to right, #0a246a, #3a6ea5)',
+      padding: '3px 6px',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 4
+    }}>
+      <Icon size={12} color="white" />
+      <span style={{ fontSize: 10, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>{title}</span>
     </div>
-    <div className="space-y-1">
-      <p className="text-slate-500 text-xs font-medium uppercase tracking-wider">{title}</p>
-      <h3 className="text-2xl font-bold text-slate-900">{value}</h3>
+    <div style={{ padding: '8px 10px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <span style={{ fontSize: 20, fontWeight: 'bold', color: '#000080', fontFamily: 'Tahoma' }}>{value}</span>
+        <span style={{ 
+          fontSize: 10, 
+          color: trend === 'up' ? '#008000' : '#800000',
+          fontFamily: 'Tahoma',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2
+        }}>
+          {trend === 'up' ? '▲' : '▼'} {change}
+        </span>
+      </div>
     </div>
   </div>
+);
+
+// Win2K progress bar
+const WinProgress = ({ value }: { value: number }) => (
+  <div className="win-sunken" style={{ 
+    height: 16, 
+    background: '#fff', 
+    position: 'relative',
+    overflow: 'hidden'
+  }}>
+    <div style={{
+      width: `${value}%`,
+      height: '100%',
+      background: 'repeating-linear-gradient(90deg, #3a6ea5 0px, #3a6ea5 8px, #6499cc 8px, #6499cc 10px)',
+      transition: 'width 0.5s ease'
+    }} />
+    <span style={{
+      position: 'absolute',
+      top: '50%',
+      left: '50%',
+      transform: 'translate(-50%, -50%)',
+      fontSize: 9,
+      fontWeight: 'bold',
+      color: value > 50 ? 'white' : '#000',
+      fontFamily: 'Tahoma',
+      mixBlendMode: 'difference',
+      whiteSpace: 'nowrap'
+    }}>{value}%</span>
+  </div>
+);
+
+// Win2K badge/status label
+const WinBadge = ({ text, color = '#d4d0c8', textColor = '#000' }: { text: string, color?: string, textColor?: string }) => (
+  <span style={{
+    display: 'inline-block',
+    padding: '1px 4px',
+    background: color,
+    color: textColor,
+    fontSize: 10,
+    fontFamily: 'Tahoma',
+    border: '1px solid',
+    borderColor: '#808080 #ffffff #ffffff #808080'
+  }}>{text}</span>
 );
 
 const PortfolioView = ({ 
@@ -288,114 +376,187 @@ const PortfolioView = ({
   selectedProjectId: string | null,
   onProjectClick: (project: ProjectData) => void
 }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="space-y-8"
-  >
-    <div className="flex justify-between items-end">
-      <div>
-        <h2 className="text-3xl font-bold text-slate-900">Client Portfolio</h2>
-        <p className="text-slate-500">Manage and monitor all active client projects.</p>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    {/* Toolbar */}
+    <div className="win-window" style={{ background: '#d4d0c8', padding: 0 }}>
+      <div style={{ 
+        background: 'linear-gradient(to right, #0a246a, #3a6ea5)',
+        padding: '3px 6px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4
+      }}>
+        <Briefcase size={12} color="white" />
+        <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Client Portfolio</span>
       </div>
-      <div className="flex gap-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-          <input 
-            type="text" 
-            placeholder="Search projects..." 
-            className="bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-orange-500/20 outline-none w-64"
-          />
+      <div style={{ padding: '4px 6px', display: 'flex', alignItems: 'center', gap: 4, borderBottom: '1px solid #808080' }}>
+        <WinBtn onClick={onNewProject} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+          <Plus size={10} /> New Project
+        </WinBtn>
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: 2,
+        }}>
+          <div className="win-sunken" style={{ display: 'flex', alignItems: 'center', padding: '2px 4px', background: '#fff' }}>
+            <Search size={10} style={{ marginRight: 2, color: '#808080' }} />
+            <input 
+              type="text" 
+              placeholder="Search..." 
+              style={{ 
+                border: 'none', 
+                outline: 'none', 
+                fontSize: 11, 
+                fontFamily: 'Tahoma',
+                width: 120,
+                background: 'transparent'
+              }}
+            />
+          </div>
         </div>
-        <button 
-          onClick={onNewProject}
-          className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors"
-        >
-          <Plus size={18} />
-          <span>New Project</span>
-        </button>
+      </div>
+
+      {/* Stats row */}
+      <div style={{ padding: '4px 6px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4 }}>
+        <StatCard title="Active Projects" value={projects.length.toString()} change="+4" icon={Briefcase} trend="up" />
+        <StatCard title="Total Value" value={`$${(projects.reduce((acc, p) => acc + p.budget, 0) / 1000000).toFixed(0)}M`} change="+12%" icon={DollarSign} trend="up" />
+        <StatCard title="Avg. Progress" value={`${(projects.reduce((acc, p) => acc + p.timeline.progress, 0) / projects.length).toFixed(0)}%`} change="+2.4%" icon={TrendingUp} trend="up" />
+        <StatCard title="Critical Risks" value="8" change="-2" icon={AlertTriangle} trend="down" />
+      </div>
+
+      {/* Table */}
+      <div style={{ padding: '0 6px 6px' }}>
+        <table className="win-table">
+          <thead>
+            <tr>
+              <th>Project Name</th>
+              <th>Client</th>
+              <th>Health</th>
+              <th>Status</th>
+              <th>Budget</th>
+              <th>Progress</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {projects.map((project) => (
+              <tr 
+                key={project.id} 
+                id={`project-row-${project.id}`}
+                onClick={() => onProjectClick(project)}
+                style={{ cursor: 'pointer' }}
+                className={selectedProjectId === project.id ? 'selected' : ''}
+              >
+                <td>
+                  <div style={{ fontWeight: 'bold', fontSize: 11 }}>{project.name}</div>
+                  <div style={{ fontSize: 10, color: '#808080' }}>{project.category}</div>
+                </td>
+                <td style={{ fontSize: 11 }}>{project.clientName}</td>
+                <td>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ 
+                      width: 8, height: 8,
+                      background: project.health === 'On Track' ? '#008000' : project.health === 'At Risk' ? '#ff8000' : '#ff0000'
+                    }} />
+                    <span style={{ fontSize: 10 }}>{project.health}</span>
+                  </div>
+                </td>
+                <td>
+                  <WinBadge 
+                    text={project.status}
+                    color={project.status === 'Completed' ? '#d4ffd4' : project.status === 'In Progress' ? '#d4d4ff' : '#d4d0c8'}
+                  />
+                </td>
+                <td style={{ fontWeight: 'bold', fontSize: 11 }}>${(project.budget / 1000000).toFixed(1)}M</td>
+                <td style={{ minWidth: 120 }}>
+                  <WinProgress value={project.timeline.progress} />
+                </td>
+                <td>
+                  <WinBtn onClick={() => onProjectClick(project)} style={{ minWidth: 40, padding: '1px 6px' }}>
+                    Open
+                  </WinBtn>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
+  </div>
+);
 
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <StatCard title="Active Projects" value={projects.length.toString()} change="+4" icon={Briefcase} trend="up" />
-      <StatCard title="Total Portfolio Value" value={`$${(projects.reduce((acc, p) => acc + p.budget, 0) / 1000000).toFixed(0)}M`} change="+12%" icon={DollarSign} trend="up" />
-      <StatCard title="Avg. Progress" value={`${(projects.reduce((acc, p) => acc + p.timeline.progress, 0) / projects.length).toFixed(0)}%`} change="+2.4%" icon={TrendingUp} trend="up" />
-      <StatCard title="Critical Risks" value="8" change="-2" icon={AlertTriangle} trend="down" />
-    </div>
-
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-      <table className="w-full text-left">
-        <thead>
-          <tr className="bg-slate-50 border-b border-slate-100">
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Project Name</th>
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Client</th>
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Health</th>
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Status</th>
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Budget</th>
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Progress</th>
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Action</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-50">
-          {projects.map((project) => (
-            <tr 
-              key={project.id} 
-              id={`project-row-${project.id}`}
-              onClick={() => onProjectClick(project)}
-              className={cn(
-                "hover:bg-slate-50/50 transition-colors cursor-pointer",
-                selectedProjectId === project.id && "bg-orange-50 ring-2 ring-orange-500 ring-inset"
-              )}
-            >
-              <td className="px-6 py-5">
-                <p className="text-sm font-bold text-slate-900">{project.name}</p>
-                <p className="text-[10px] text-slate-400 font-medium">{project.category}</p>
-              </td>
-              <td className="px-6 py-5">
-                <p className="text-xs text-slate-500">{project.clientName}</p>
-              </td>
-              <td className="px-6 py-5">
-                <div className="flex items-center gap-2">
-                  <div className={cn(
-                    "w-2 h-2 rounded-full",
-                    project.health === 'On Track' ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]" :
-                    project.health === 'At Risk' ? "bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.4)]" : "bg-rose-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]"
-                  )} />
-                  <span className="text-xs font-bold text-slate-700">{project.health}</span>
-                </div>
-              </td>
-              <td className="px-6 py-5">
-                <span className={cn(
-                  "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
-                  project.status === 'Completed' ? "bg-emerald-50 text-emerald-600" :
-                  project.status === 'In Progress' ? "bg-blue-50 text-blue-600" : "bg-slate-50 text-slate-600"
-                )}>
-                  {project.status}
-                </span>
-              </td>
-              <td className="px-6 py-5">
-                <p className="text-sm font-bold text-slate-900">${(project.budget / 1000000).toFixed(1)}M</p>
-              </td>
-              <td className="px-6 py-5">
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-orange-500 rounded-full" style={{ width: `${project.timeline.progress}%` }} />
-                  </div>
-                  <span className="text-[10px] font-bold text-slate-500">{project.timeline.progress}%</span>
-                </div>
-              </td>
-              <td className="px-6 py-5 text-right">
-                <button className="p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-400 hover:text-slate-900">
-                  <ChevronRight size={18} />
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </motion.div>
+// Win2K Dialog
+const WinDialog = ({ isOpen, onClose, title, children, icon: Icon, maxWidth = 600 }: {
+  isOpen: boolean,
+  onClose: () => void,
+  title: string,
+  children: React.ReactNode,
+  icon?: any,
+  maxWidth?: number
+}) => (
+  <AnimatePresence>
+    {isOpen && (
+      <div style={{ 
+        position: 'fixed', inset: 0, zIndex: 110,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'rgba(0,0,0,0.4)'
+      }}>
+        <motion.div
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          exit={{ scale: 0.9, opacity: 0 }}
+          style={{
+            width: '100%',
+            maxWidth,
+            background: '#d4d0c8',
+            border: '2px solid',
+            borderColor: '#ffffff #404040 #404040 #ffffff',
+            boxShadow: '2px 2px 8px rgba(0,0,0,0.5)',
+            display: 'flex',
+            flexDirection: 'column',
+            maxHeight: '90vh'
+          }}
+        >
+          {/* Title bar */}
+          <div style={{
+            background: 'linear-gradient(to right, #0a246a, #3a6ea5)',
+            padding: '4px 6px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            cursor: 'default',
+            userSelect: 'none'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              {Icon && <Icon size={12} color="white" />}
+              <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>{title}</span>
+            </div>
+            {/* Win2K close button */}
+            <button
+              onClick={onClose}
+              style={{
+                width: 16, height: 14,
+                background: '#d4d0c8',
+                border: '2px solid',
+                borderColor: '#ffffff #404040 #404040 #ffffff',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                cursor: 'pointer',
+                fontSize: 9,
+                fontWeight: 'bold',
+                fontFamily: 'Tahoma',
+                lineHeight: 1,
+                padding: 0
+              }}
+            >✕</button>
+          </div>
+          {/* Content */}
+          <div style={{ flex: 1, overflowY: 'auto', padding: 12 }}>
+            {children}
+          </div>
+        </motion.div>
+      </div>
+    )}
+  </AnimatePresence>
 );
 
 const ProjectDetailModal = ({ 
@@ -421,208 +582,93 @@ const ProjectDetailModal = ({
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="relative w-full max-w-2xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-          >
-            {/* Header */}
-            <div className="p-8 border-b border-slate-100 flex justify-between items-start bg-slate-50/50">
-              <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <span className={cn(
-                    "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest",
-                    project.health === 'On Track' ? "bg-emerald-100 text-emerald-700" :
-                    project.health === 'At Risk' ? "bg-orange-100 text-orange-700" : "bg-rose-100 text-rose-700"
-                  )}>
-                    {project.health}
-                  </span>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">ID: {project.id}</span>
-                </div>
-                <h3 className="text-2xl font-bold text-slate-900">{project.name}</h3>
-                <p className="text-slate-500 font-medium">{project.clientName} • {project.category}</p>
-              </div>
-              <button onClick={onClose} className="p-3 hover:bg-white rounded-2xl text-slate-400 transition-all shadow-sm">
-                <X size={20} />
-              </button>
-            </div>
+    <WinDialog isOpen={isOpen} onClose={onClose} title={`Project Details - ${project.name}`} icon={Folder} maxWidth={660}>
+      {/* Health badge */}
+      <div style={{ marginBottom: 8, display: 'flex', gap: 6, alignItems: 'center' }}>
+        <WinBadge 
+          text={project.health}
+          color={project.health === 'On Track' ? '#d4ffd4' : project.health === 'At Risk' ? '#ffd4a0' : '#ffd4d4'}
+        />
+        <span style={{ fontSize: 10, color: '#808080', fontFamily: 'Tahoma' }}>ID: {project.id} • {project.category}</span>
+      </div>
 
-            <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                {/* Stats */}
-                <div className="space-y-6">
-                  <div>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Project Timeline & Progress</p>
-                    <div className="relative pt-8 pb-12 px-4">
-                      {/* Main Timeline Line */}
-                      <div className="absolute top-[42px] left-4 right-4 h-1 bg-slate-100 rounded-full" />
-                      
-                      {/* Progress Line */}
-                      <motion.div 
-                        initial={{ width: 0 }}
-                        animate={{ width: `${project.timeline.progress}%` }}
-                        className="absolute top-[42px] left-4 h-1 bg-orange-500 rounded-full z-10"
-                      />
-
-                      {/* Start & End Labels */}
-                      <div className="absolute top-0 left-4 flex flex-col items-start">
-                        <span className="text-[8px] font-bold text-slate-400 uppercase">Start</span>
-                        <span className="text-[10px] font-bold text-slate-900">{new Date(project.timeline.start).toLocaleDateString(undefined, { month: 'short', year: '2-digit' })}</span>
-                      </div>
-                      <div className="absolute top-0 right-4 flex flex-col items-end text-right">
-                        <span className="text-[8px] font-bold text-slate-400 uppercase">End</span>
-                        <span className="text-[10px] font-bold text-slate-900">{new Date(project.timeline.end).toLocaleDateString(undefined, { month: 'short', year: '2-digit' })}</span>
-                      </div>
-
-                      {/* Milestones */}
-                      {project.timeline.milestones?.map((milestone) => {
-                        const start = new Date(project.timeline.start).getTime();
-                        const end = new Date(project.timeline.end).getTime();
-                        const current = new Date(milestone.date).getTime();
-                        const position = ((current - start) / (end - start)) * 100;
-                        
-                        return (
-                          <div 
-                            key={milestone.id}
-                            className="absolute top-[38px] -translate-x-1/2 group"
-                            style={{ left: `${Math.max(0, Math.min(100, position))}%` }}
-                          >
-                            <div className={cn(
-                              "w-3 h-3 rounded-full border-2 border-white shadow-sm transition-all group-hover:scale-150 z-20",
-                              milestone.completed ? "bg-emerald-500" : "bg-slate-300"
-                            )} />
-                            <div className="absolute top-6 left-1/2 -translate-x-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-                              <div className="bg-slate-900 text-white text-[8px] font-bold px-2 py-1 rounded shadow-lg">
-                                {milestone.title} ({new Date(milestone.date).toLocaleDateString()})
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-
-                      {/* Current Progress Indicator */}
-                      <div 
-                        className="absolute top-[34px] -translate-x-1/2 z-30"
-                        style={{ left: `${project.timeline.progress}%` }}
-                      >
-                        <div className="w-5 h-5 rounded-full bg-white border-4 border-orange-500 shadow-lg flex items-center justify-center">
-                          <span className="text-[8px] font-black text-orange-600">{project.timeline.progress}%</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Budget</p>
-                      <p className="text-lg font-bold text-slate-900">${(project.budget / 1000000).toFixed(1)}M</p>
-                    </div>
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Spent</p>
-                      <p className="text-lg font-bold text-slate-900">${(project.spent / 1000000).toFixed(1)}M</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Timeline */}
-                <div className="p-6 bg-slate-900 rounded-3xl text-white">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Timeline Schedule</p>
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
-                        <Calendar size={16} className="text-orange-500" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Start Date</p>
-                        <p className="text-sm font-bold">{new Date(project.timeline.start).toLocaleDateString()}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
-                        <Zap size={16} className="text-blue-500" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Target Completion</p>
-                        <p className="text-sm font-bold">{new Date(project.timeline.end).toLocaleDateString()}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Recent Activity Feed */}
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <h4 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <Activity size={20} className="text-orange-500" />
-                    Recent Activity
-                  </h4>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    {project.statusUpdates?.length || 0} Updates
-                  </span>
-                </div>
-
-                <div className="space-y-6 mb-8">
-                  {project.statusUpdates && project.statusUpdates.length > 0 ? (
-                    project.statusUpdates.slice().reverse().map((update, idx) => (
-                      <div key={update.id} className="relative pl-8">
-                        {idx !== (project.statusUpdates?.length || 0) - 1 && (
-                          <div className="absolute left-[11px] top-6 bottom-[-24px] w-0.5 bg-slate-100" />
-                        )}
-                        <div className="absolute left-0 top-1.5 w-6 h-6 rounded-full bg-white border-2 border-orange-500 flex items-center justify-center z-10">
-                          <div className="w-2 h-2 rounded-full bg-orange-500" />
-                        </div>
-                        <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-                          <div className="flex justify-between items-start mb-2">
-                            <p className="text-xs font-bold text-slate-900">{update.author}</p>
-                            <p className="text-[10px] font-bold text-slate-400">{new Date(update.date).toLocaleDateString()}</p>
-                          </div>
-                          <p className="text-sm text-slate-600 leading-relaxed">{update.content}</p>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center py-12 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
-                      <p className="text-slate-400 text-sm">No recent activity reported.</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Add Update Form */}
-                <form onSubmit={handleSubmit} className="bg-slate-900 p-6 rounded-3xl shadow-xl">
-                  <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Post Status Update</label>
-                  <div className="flex gap-3">
-                    <textarea 
-                      value={newUpdate}
-                      onChange={(e) => setNewUpdate(e.target.value)}
-                      placeholder="Share project progress or blockers..."
-                      className="flex-1 bg-white/10 border border-white/20 rounded-2xl p-4 text-sm text-white focus:outline-none focus:border-orange-500 transition-all h-20 resize-none"
-                    />
-                    <button 
-                      type="submit"
-                      disabled={!newUpdate.trim()}
-                      className="px-6 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl font-bold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
-                    >
-                      <Send size={20} />
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </motion.div>
+      {/* Stats */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
+        <div className="win-group" style={{ position: 'relative' }}>
+          <span className="win-group-label">Budget</span>
+          <div style={{ marginTop: 4, fontWeight: 'bold', fontSize: 14, fontFamily: 'Tahoma' }}>${(project.budget / 1000000).toFixed(1)}M</div>
         </div>
-      )}
-    </AnimatePresence>
+        <div className="win-group" style={{ position: 'relative' }}>
+          <span className="win-group-label">Spent</span>
+          <div style={{ marginTop: 4, fontWeight: 'bold', fontSize: 14, fontFamily: 'Tahoma', color: '#800000' }}>${(project.spent / 1000000).toFixed(1)}M</div>
+        </div>
+      </div>
+
+      {/* Progress */}
+      <div className="win-group" style={{ position: 'relative', marginBottom: 8 }}>
+        <span className="win-group-label">Timeline Progress</span>
+        <div style={{ marginTop: 8 }}>
+          <WinProgress value={project.timeline.progress} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, marginTop: 4, fontFamily: 'Tahoma', color: '#808080' }}>
+            <span>Start: {project.timeline.start}</span>
+            <span>End: {project.timeline.end}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Status Updates */}
+      <div className="win-group" style={{ position: 'relative', marginBottom: 8 }}>
+        <span className="win-group-label">Status Updates ({project.statusUpdates?.length || 0})</span>
+        <div style={{ marginTop: 8, maxHeight: 160, overflowY: 'auto' }}>
+          {project.statusUpdates && project.statusUpdates.length > 0 ? (
+            project.statusUpdates.slice().reverse().map((update) => (
+              <div key={update.id} style={{ 
+                marginBottom: 6, 
+                padding: '4px 6px',
+                background: '#fff',
+                border: '1px solid #808080',
+                fontSize: 11,
+                fontFamily: 'Tahoma'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
+                  <strong>{update.author}</strong>
+                  <span style={{ color: '#808080', fontSize: 10 }}>{new Date(update.date).toLocaleDateString()}</span>
+                </div>
+                <div style={{ color: '#404040' }}>{update.content}</div>
+              </div>
+            ))
+          ) : (
+            <div style={{ padding: 8, color: '#808080', textAlign: 'center', fontSize: 11, fontFamily: 'Tahoma' }}>
+              No status updates available.
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Add Update */}
+      <div className="win-group" style={{ position: 'relative', marginBottom: 8 }}>
+        <span className="win-group-label">Post Status Update</span>
+        <form onSubmit={handleSubmit} style={{ marginTop: 8 }}>
+          <textarea
+            value={newUpdate}
+            onChange={(e) => setNewUpdate(e.target.value)}
+            placeholder="Share project progress or blockers..."
+            className="win-input"
+            style={{ height: 60, resize: 'none', display: 'block', marginBottom: 6 }}
+          />
+          <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+            <WinBtn onClick={onClose}>Cancel</WinBtn>
+            <WinBtn disabled={!newUpdate.trim()} onClick={() => {
+              if (!newUpdate.trim()) return;
+              onAddUpdate(project.id, newUpdate);
+              setNewUpdate('');
+            }}>
+              Post Update
+            </WinBtn>
+          </div>
+        </form>
+      </div>
+    </WinDialog>
   );
 };
 
@@ -662,7 +708,7 @@ const NewProjectModal = ({ isOpen, onClose, onAdd }: { isOpen: boolean, onClose:
           id: Math.random().toString(36).substr(2, 9),
           content: formData.initialUpdate,
           date: new Date().toISOString().split('T')[0],
-          author: 'Archana K.' // Defaulting to current user for now
+          author: 'Archana K.'
         }
       ] : []
     };
@@ -672,426 +718,393 @@ const NewProjectModal = ({ isOpen, onClose, onAdd }: { isOpen: boolean, onClose:
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden"
-          >
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-              <h3 className="text-xl font-bold text-slate-900">Create New Project</h3>
-              <button onClick={onClose} className="p-2 hover:bg-slate-50 rounded-xl text-slate-400 transition-colors">
-                <X size={20} />
-              </button>
-            </div>
-            <form onSubmit={handleSubmit} className="p-8 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Project Name</label>
-                  <input 
-                    required
-                    value={formData.name}
-                    onChange={e => setFormData({...formData, name: e.target.value})}
-                    placeholder="e.g. Skyline Residences"
-                    className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none" 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Client Name</label>
-                  <input 
-                    required
-                    value={formData.clientName}
-                    onChange={e => setFormData({...formData, clientName: e.target.value})}
-                    placeholder="e.g. Skyline Group"
-                    className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none" 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Budget ($)</label>
-                  <input 
-                    required
-                    type="number"
-                    value={formData.budget}
-                    onChange={e => setFormData({...formData, budget: e.target.value})}
-                    placeholder="e.g. 12500000"
-                    className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none" 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Category</label>
-                  <select 
-                    value={formData.category}
-                    onChange={e => setFormData({...formData, category: e.target.value})}
-                    className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none"
-                  >
-                    <option>Commercial</option>
-                    <option>Residential</option>
-                    <option>Industrial</option>
-                    <option>Infrastructure</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Initial Status</label>
-                  <select 
-                    value={formData.status}
-                    onChange={e => setFormData({...formData, status: e.target.value})}
-                    className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none"
-                  >
-                    <option>Planning</option>
-                    <option>In Progress</option>
-                    <option>On Hold</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Initial Health</label>
-                  <select 
-                    value={formData.health}
-                    onChange={e => setFormData({...formData, health: e.target.value})}
-                    className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none"
-                  >
-                    <option>On Track</option>
-                    <option>At Risk</option>
-                    <option>Delayed</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Start Date</label>
-                  <input 
-                    required
-                    type="date"
-                    value={formData.startDate}
-                    onChange={e => setFormData({...formData, startDate: e.target.value})}
-                    className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none" 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">End Date</label>
-                  <input 
-                    required
-                    type="date"
-                    value={formData.endDate}
-                    onChange={e => setFormData({...formData, endDate: e.target.value})}
-                    className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none" 
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Initial Progress (%)</label>
-                  <span className="text-xs font-bold text-orange-500">{formData.progress}%</span>
-                </div>
-                <input 
-                  type="range" 
-                  min="0" 
-                  max="100"
-                  value={formData.progress}
-                  onChange={e => setFormData({...formData, progress: e.target.value})}
-                  className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-orange-500" 
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Initial Status Update</label>
-                <textarea 
-                  value={formData.initialUpdate}
-                  onChange={e => setFormData({...formData, initialUpdate: e.target.value})}
-                  placeholder="Brief update on project kickoff or current status..."
-                  className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 outline-none h-24 resize-none"
-                />
-              </div>
-              <div className="pt-4 flex gap-3">
-                <button 
-                  type="button"
-                  onClick={onClose}
-                  className="flex-1 py-4 bg-slate-50 text-slate-600 rounded-2xl font-bold hover:bg-slate-100 transition-all"
-                >
-                  Cancel
-                </button>
-                <button 
-                  type="submit"
-                  className="flex-1 py-4 bg-orange-500 text-white rounded-2xl font-bold hover:bg-orange-600 transition-all shadow-lg shadow-orange-200"
-                >
-                  Create Project
-                </button>
-              </div>
-            </form>
-          </motion.div>
+    <WinDialog isOpen={isOpen} onClose={onClose} title="Create New Project" icon={Plus} maxWidth={480}>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <div>
+            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Project Name:</label>
+            <input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="win-input" placeholder="e.g. Skyline Residences" />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Client Name:</label>
+            <input required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} className="win-input" placeholder="e.g. Skyline Group" />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Budget ($):</label>
+            <input required type="number" value={formData.budget} onChange={e => setFormData({...formData, budget: e.target.value})} className="win-input" placeholder="e.g. 12500000" />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Category:</label>
+            <select value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="win-select" style={{ width: '100%' }}>
+              <option>Commercial</option>
+              <option>Residential</option>
+              <option>Industrial</option>
+              <option>Infrastructure</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Initial Status:</label>
+            <select value={formData.status} onChange={e => setFormData({...formData, status: e.target.value})} className="win-select" style={{ width: '100%' }}>
+              <option>Planning</option>
+              <option>In Progress</option>
+              <option>On Hold</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Initial Health:</label>
+            <select value={formData.health} onChange={e => setFormData({...formData, health: e.target.value})} className="win-select" style={{ width: '100%' }}>
+              <option>On Track</option>
+              <option>At Risk</option>
+              <option>Delayed</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Start Date:</label>
+            <input required type="date" value={formData.startDate} onChange={e => setFormData({...formData, startDate: e.target.value})} className="win-input" />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>End Date:</label>
+            <input required type="date" value={formData.endDate} onChange={e => setFormData({...formData, endDate: e.target.value})} className="win-input" />
+          </div>
         </div>
-      )}
-    </AnimatePresence>
+        <div>
+          <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Initial Progress: {formData.progress}%</label>
+          <input type="range" min="0" max="100" value={formData.progress} onChange={e => setFormData({...formData, progress: e.target.value})} style={{ width: '100%' }} />
+        </div>
+        <div>
+          <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Initial Status Update:</label>
+          <textarea value={formData.initialUpdate} onChange={e => setFormData({...formData, initialUpdate: e.target.value})} className="win-input" placeholder="Brief update on project kickoff..." style={{ height: 60, resize: 'none', display: 'block' }} />
+        </div>
+        <div style={{ borderTop: '1px solid #808080', paddingTop: 8, display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+          <WinBtn onClick={onClose}>Cancel</WinBtn>
+          <WinBtn onClick={() => {}}>
+            <button type="submit" style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Tahoma', fontSize: 11, padding: 0 }}>Create Project</button>
+          </WinBtn>
+        </div>
+      </form>
+    </WinDialog>
   );
 };
 
 const DocumentVaultView = () => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="space-y-8"
-  >
-    <div className="flex justify-between items-end">
-      <div>
-        <h2 className="text-3xl font-bold text-slate-900">Document Vault</h2>
-        <p className="text-slate-500">Access all project blueprints, contracts, and reports.</p>
-      </div>
-      <button className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-colors shadow-lg shadow-orange-100">
-        <Plus size={18} />
-        <span>Upload Document</span>
-      </button>
-    </div>
-
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {['Blueprints', 'Contracts', 'Reports', 'Permits'].map((cat) => (
-        <div key={cat} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all cursor-pointer group">
-          <div className="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-orange-50 group-hover:text-orange-500 transition-colors mb-4">
-            <FileText size={24} />
-          </div>
-          <h4 className="font-bold text-slate-900">{cat}</h4>
-          <p className="text-xs text-slate-500">12 files • 145 MB</p>
-        </div>
-      ))}
-    </div>
-
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-      <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-        <h3 className="font-bold text-slate-900">Recent Files</h3>
-        <div className="flex gap-2">
-          <button className="p-2 hover:bg-slate-50 rounded-lg text-slate-400"><Filter size={18} /></button>
-          <button className="p-2 hover:bg-slate-50 rounded-lg text-slate-400"><Search size={18} /></button>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="win-window" style={{ background: '#d4d0c8', padding: 0 }}>
+      <div style={{ 
+        background: 'linear-gradient(to right, #0a246a, #3a6ea5)',
+        padding: '3px 6px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <FileText size={12} color="white" />
+          <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Document Vault</span>
         </div>
       </div>
-      <div className="divide-y divide-slate-50">
-        {MOCK_DOCUMENTS.map((doc) => (
-          <div key={doc.id} className="flex items-center justify-between p-6 hover:bg-slate-50 transition-colors group">
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 bg-slate-50 rounded-lg flex items-center justify-center text-slate-400 group-hover:text-orange-500 transition-colors">
-                <FileText size={20} />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-slate-900">{doc.name}</p>
-                <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">{doc.type} • {doc.date} • {doc.size}</p>
-              </div>
-            </div>
-            <button className="p-2 bg-slate-50 text-slate-400 rounded-lg hover:bg-orange-500 hover:text-white transition-all">
-              <Download size={18} />
-            </button>
-          </div>
+
+      {/* Toolbar */}
+      <div style={{ padding: '4px 6px', borderBottom: '1px solid #808080', display: 'flex', gap: 4 }}>
+        <WinBtn style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+          <Plus size={10} /> Upload Document
+        </WinBtn>
+      </div>
+
+      {/* Categories */}
+      <div style={{ padding: '6px', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, borderBottom: '1px solid #808080' }}>
+        {['Blueprints', 'Contracts', 'Reports', 'Permits'].map((cat) => (
+          <button key={cat} style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 4,
+            padding: '8px 4px',
+            background: '#d4d0c8',
+            border: '2px solid',
+            borderColor: '#ffffff #404040 #404040 #ffffff',
+            cursor: 'pointer',
+            fontFamily: 'Tahoma',
+            fontSize: 11
+          }}>
+            <Folder size={24} color="#000080" />
+            <span>{cat}</span>
+            <span style={{ fontSize: 9, color: '#808080' }}>12 files</span>
+          </button>
         ))}
       </div>
+
+      {/* File list */}
+      <div style={{ padding: '0 6px 6px' }}>
+        <div style={{ 
+          padding: '3px 6px',
+          fontSize: 10,
+          fontWeight: 'bold',
+          fontFamily: 'Tahoma',
+          color: '#000080',
+          marginBottom: 4
+        }}>Recent Files</div>
+        <table className="win-table">
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Size</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {MOCK_DOCUMENTS.map((doc) => (
+              <tr key={doc.id}>
+                <td>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <FileText size={14} color="#000080" />
+                    <span style={{ fontFamily: 'Tahoma', fontSize: 11 }}>{doc.name}</span>
+                  </div>
+                </td>
+                <td><WinBadge text={doc.type} /></td>
+                <td style={{ fontSize: 10, fontFamily: 'Tahoma', color: '#808080' }}>{doc.date}</td>
+                <td style={{ fontSize: 10, fontFamily: 'Tahoma' }}>{doc.size}</td>
+                <td>
+                  <WinBtn style={{ minWidth: 30, padding: '1px 6px' }}>
+                    <Download size={10} />
+                  </WinBtn>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </motion.div>
+  </div>
 );
 
 const MeetingSchedulerView = () => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    className="space-y-8"
-  >
-    <div className="flex justify-between items-end">
-      <div>
-        <h2 className="text-3xl font-bold text-slate-900">Meeting Scheduler</h2>
-        <p className="text-slate-500">Book time with Accurise experts and consultants.</p>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="win-window" style={{ background: '#d4d0c8', padding: 0 }}>
+      <div style={{ 
+        background: 'linear-gradient(to right, #0a246a, #3a6ea5)',
+        padding: '3px 6px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <CalendarDays size={12} color="white" />
+          <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Meeting Scheduler</span>
+        </div>
       </div>
-      <button className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors">
-        <CalendarDays size={18} />
-        <span>Book New Meeting</span>
-      </button>
-    </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <div className="lg:col-span-2 space-y-6">
-        <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-          <h3 className="font-bold text-slate-900 mb-6">Upcoming Meetings</h3>
-          <div className="space-y-4">
-            {MOCK_MEETINGS.map((meeting) => (
-              <div key={meeting.id} className="flex items-center justify-between p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-orange-200 transition-colors">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-white rounded-xl flex flex-col items-center justify-center shadow-sm">
-                    <span className="text-[10px] font-bold text-orange-500 uppercase">{meeting.date.split('-')[1]}</span>
-                    <span className="text-lg font-bold text-slate-900 leading-none">{meeting.date.split('-')[2]}</span>
+      <div style={{ padding: '4px 6px', borderBottom: '1px solid #808080', display: 'flex', gap: 4 }}>
+        <WinBtn style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+          <CalendarDays size={10} /> Book New Meeting
+        </WinBtn>
+      </div>
+
+      <div style={{ padding: 6, display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 8 }}>
+        {/* Meetings list */}
+        <div className="win-group" style={{ position: 'relative' }}>
+          <span className="win-group-label">Upcoming Meetings</span>
+          <div style={{ marginTop: 8 }}>
+            <table className="win-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Title</th>
+                  <th>Time</th>
+                  <th>Consultant</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {MOCK_MEETINGS.map((meeting) => (
+                  <tr key={meeting.id}>
+                    <td style={{ fontFamily: 'Tahoma', fontSize: 11 }}>{meeting.date}</td>
+                    <td style={{ fontWeight: 'bold', fontFamily: 'Tahoma', fontSize: 11 }}>{meeting.title}</td>
+                    <td style={{ fontFamily: 'Tahoma', fontSize: 11 }}>{meeting.time}</td>
+                    <td style={{ fontFamily: 'Tahoma', fontSize: 11 }}>{meeting.consultant}</td>
+                    <td>
+                      <WinBadge 
+                        text={meeting.status}
+                        color={meeting.status === 'Completed' ? '#d4ffd4' : meeting.status === 'Scheduled' ? '#d4d4ff' : '#ffd4d4'}
+                      />
+                    </td>
+                    <td>
+                      <WinBtn style={{ minWidth: 30, padding: '1px 6px' }}>
+                        <Video size={10} />
+                      </WinBtn>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Consultants */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="win-group" style={{ position: 'relative' }}>
+            <span className="win-group-label">Priority Consultation</span>
+            <div style={{ marginTop: 8, fontSize: 11, fontFamily: 'Tahoma', color: '#404040', marginBottom: 8 }}>
+              Senior consultants available for emergency consultation within 24 hours.
+            </div>
+            <WinBtn style={{ width: '100%' }}>Request Priority Call</WinBtn>
+          </div>
+          <div className="win-group" style={{ position: 'relative' }}>
+            <span className="win-group-label">Available Consultants</span>
+            <div style={{ marginTop: 8 }}>
+              {[
+                { name: 'Sarah Jenkins', role: 'Structural Expert', img: 'SJ' },
+                { name: 'Michael Chen', role: 'Cost Consultant', img: 'MC' },
+                { name: 'David Ross', role: 'Risk Analyst', img: 'DR' }
+              ].map((c) => (
+                <div key={c.name} style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'space-between',
+                  padding: '3px 0',
+                  borderBottom: '1px dotted #c0c0c0'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{
+                      width: 24, height: 24,
+                      background: '#000080',
+                      color: 'white',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 9, fontFamily: 'Tahoma', fontWeight: 'bold'
+                    }}>{c.img}</div>
+                    <div>
+                      <div style={{ fontSize: 11, fontWeight: 'bold', fontFamily: 'Tahoma' }}>{c.name}</div>
+                      <div style={{ fontSize: 10, color: '#808080', fontFamily: 'Tahoma' }}>{c.role}</div>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">{meeting.title}</h4>
-                    <p className="text-xs text-slate-500">{meeting.time} with {meeting.consultant}</p>
-                  </div>
+                  <button style={{ 
+                    background: 'none', border: 'none', 
+                    color: '#000080', cursor: 'pointer', 
+                    fontSize: 10, fontFamily: 'Tahoma',
+                    textDecoration: 'underline'
+                  }}>View Slots</button>
                 </div>
-                <div className="flex gap-2">
-                  <button className="p-2 hover:bg-white rounded-lg text-slate-400"><Video size={18} /></button>
-                  <button className="p-2 hover:bg-white rounded-lg text-slate-400"><MoreVertical size={18} /></button>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </div>
-
-      <div className="space-y-6">
-        <div className="bg-orange-500 text-white p-8 rounded-3xl shadow-xl shadow-orange-100">
-          <h3 className="font-bold mb-4">Need urgent help?</h3>
-          <p className="text-sm text-orange-50/80 mb-6 leading-relaxed">Our senior consultants are available for emergency consultations within 24 hours.</p>
-          <button className="w-full py-3 bg-white text-orange-500 rounded-xl font-bold text-sm hover:bg-orange-50 transition-colors">
-            Request Priority Call
-          </button>
-        </div>
-
-        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-          <h4 className="text-sm font-bold text-slate-900 mb-4">Available Consultants</h4>
-          <div className="space-y-4">
-            {[
-              { name: 'Sarah Jenkins', role: 'Structural Expert', img: 'SJ' },
-              { name: 'Michael Chen', role: 'Cost Consultant', img: 'MC' },
-              { name: 'David Ross', role: 'Risk Analyst', img: 'DR' }
-            ].map((c) => (
-              <div key={c.name} className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-600">{c.img}</div>
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">{c.name}</p>
-                    <p className="text-[10px] text-slate-500">{c.role}</p>
-                  </div>
-                </div>
-                <button className="text-[10px] font-bold text-orange-500 hover:text-orange-600">View Slots</button>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
-  </motion.div>
+  </div>
 );
 
 const AdminView = () => (
-  <motion.div
-    initial={{ opacity: 0, scale: 0.98 }}
-    animate={{ opacity: 1, scale: 1 }}
-    className="space-y-8"
-  >
-    <div className="flex justify-between items-end">
-      <div>
-        <h2 className="text-3xl font-bold text-slate-900">System Administration</h2>
-        <p className="text-slate-500">Manage users, permissions, and system-wide settings.</p>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="win-window" style={{ background: '#d4d0c8', padding: 0 }}>
+      <div style={{ 
+        background: 'linear-gradient(to right, #0a246a, #3a6ea5)',
+        padding: '3px 6px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <Shield size={12} color="white" />
+          <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>System Administration</span>
+        </div>
+        <div style={{ display: 'flex', gap: 4 }}>
+          <WinBtn style={{ fontSize: 10, padding: '1px 6px' }}>Settings</WinBtn>
+          <WinBtn style={{ fontSize: 10, padding: '1px 6px' }}>Add User</WinBtn>
+        </div>
       </div>
-      <div className="flex gap-3">
-        <button className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-50 transition-colors">
-          <Settings size={18} />
-          <span>Settings</span>
-        </button>
-        <button className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors">
-          <Plus size={18} />
-          <span>Add User</span>
-        </button>
-      </div>
-    </div>
 
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600"><Users size={20} /></div>
-          <div>
-            <p className="text-2xl font-bold text-slate-900">1,284</p>
-            <p className="text-xs text-slate-500 font-medium uppercase">Total Users</p>
+      {/* Stats */}
+      <div style={{ padding: 6, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, borderBottom: '1px solid #808080' }}>
+        <div className="win-sunken" style={{ padding: 8, background: '#fff' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Users size={16} color="#000080" />
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 'bold', fontFamily: 'Tahoma', color: '#000080' }}>1,284</div>
+              <div style={{ fontSize: 10, fontFamily: 'Tahoma', color: '#808080' }}>Total Users</div>
+            </div>
           </div>
+          <div className="win-progress" style={{ marginTop: 6 }}><div className="win-progress-fill" style={{ width: '75%' }} /></div>
         </div>
-        <div className="h-1 bg-slate-50 rounded-full overflow-hidden">
-          <div className="h-full bg-blue-500 w-[75%]" />
+        <div className="win-sunken" style={{ padding: 8, background: '#fff' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Shield size={16} color="#800000" />
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 'bold', fontFamily: 'Tahoma', color: '#800000' }}>12</div>
+              <div style={{ fontSize: 10, fontFamily: 'Tahoma', color: '#808080' }}>Active Admins</div>
+            </div>
+          </div>
+          <div className="win-progress" style={{ marginTop: 6 }}><div className="win-progress-fill" style={{ width: '40%' }} /></div>
+        </div>
+        <div className="win-sunken" style={{ padding: 8, background: '#fff' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <CheckCircle2 size={16} color="#008000" />
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 'bold', fontFamily: 'Tahoma', color: '#008000' }}>99.9%</div>
+              <div style={{ fontSize: 10, fontFamily: 'Tahoma', color: '#808080' }}>System Uptime</div>
+            </div>
+          </div>
+          <div className="win-progress" style={{ marginTop: 6 }}><div className="win-progress-fill" style={{ width: '99%' }} /></div>
         </div>
       </div>
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center text-orange-600"><Shield size={20} /></div>
-          <div>
-            <p className="text-2xl font-bold text-slate-900">12</p>
-            <p className="text-xs text-slate-500 font-medium uppercase">Active Admins</p>
-          </div>
-        </div>
-        <div className="h-1 bg-slate-50 rounded-full overflow-hidden">
-          <div className="h-full bg-orange-500 w-[40%]" />
-        </div>
-      </div>
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600"><CheckCircle2 size={20} /></div>
-          <div>
-            <p className="text-2xl font-bold text-slate-900">99.9%</p>
-            <p className="text-xs text-slate-500 font-medium uppercase">System Uptime</p>
-          </div>
-        </div>
-        <div className="h-1 bg-slate-50 rounded-full overflow-hidden">
-          <div className="h-full bg-emerald-500 w-[99%]" />
-        </div>
-      </div>
-    </div>
 
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-      <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-        <h3 className="font-bold text-slate-900">User Management</h3>
-        <div className="flex gap-2">
-          <button className="px-3 py-1.5 bg-slate-50 text-slate-600 rounded-lg text-xs font-bold hover:bg-slate-100 transition-colors">All Roles</button>
-          <button className="px-3 py-1.5 text-slate-400 rounded-lg text-xs font-bold hover:bg-slate-50 transition-colors">Active Only</button>
-        </div>
-      </div>
-      <table className="w-full text-left">
-        <thead>
-          <tr className="bg-slate-50/50 border-b border-slate-100">
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">User</th>
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Role</th>
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Last Active</th>
-            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Action</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-50">
-          {MOCK_USERS.map((user) => (
-            <tr key={user.id} className="hover:bg-slate-50/50 transition-colors">
-              <td className="px-6 py-5">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-600">
-                    {user.name.split(' ').map(n => n[0]).join('')}
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-slate-900">{user.name}</p>
-                    <p className="text-[10px] text-slate-500">{user.email}</p>
-                  </div>
-                </div>
-              </td>
-              <td className="px-6 py-5">
-                <span className={cn(
-                  "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
-                  user.role === 'admin' ? "bg-orange-50 text-orange-600" :
-                  user.role === 'employee' ? "bg-blue-50 text-blue-600" : "bg-slate-50 text-slate-600"
-                )}>
-                  {user.role}
-                </span>
-              </td>
-              <td className="px-6 py-5">
-                <p className="text-xs text-slate-500">{user.lastActive}</p>
-              </td>
-              <td className="px-6 py-5 text-right">
-                <button className="p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-400">
-                  <MoreVertical size={16} />
-                </button>
-              </td>
+      {/* User Management */}
+      <div style={{ padding: '0 6px 6px' }}>
+        <div style={{ 
+          padding: '3px 6px', fontSize: 10, fontWeight: 'bold', fontFamily: 'Tahoma', 
+          color: '#000080', marginBottom: 4
+        }}>User Management</div>
+        <table className="win-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Last Active</th>
+              <th></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {MOCK_USERS.map((user) => (
+              <tr key={user.id}>
+                <td>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{
+                      width: 20, height: 20,
+                      background: '#000080', color: 'white',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 9, fontFamily: 'Tahoma', fontWeight: 'bold',
+                      flexShrink: 0
+                    }}>{user.name.split(' ').map(n => n[0]).join('')}</div>
+                    <span style={{ fontWeight: 'bold', fontFamily: 'Tahoma', fontSize: 11 }}>{user.name}</span>
+                  </div>
+                </td>
+                <td style={{ fontSize: 10, fontFamily: 'Tahoma', color: '#808080' }}>{user.email}</td>
+                <td>
+                  <WinBadge 
+                    text={user.role}
+                    color={user.role === 'admin' ? '#ffd4a0' : user.role === 'employee' ? '#d4d4ff' : '#d4d0c8'}
+                  />
+                </td>
+                <td style={{ fontSize: 10, fontFamily: 'Tahoma', color: '#808080' }}>{user.lastActive}</td>
+                <td>
+                  <WinBtn style={{ minWidth: 30, padding: '1px 4px', fontSize: 10 }}>...</WinBtn>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </motion.div>
+  </div>
 );
 
+// Simplified RiskMitigationModal
 const RiskMitigationModal = ({ 
   isOpen, 
   onClose, 
-  project, 
-  onUpdateProject 
+  project,
+  onUpdateProject
 }: { 
   isOpen: boolean, 
   onClose: () => void, 
@@ -1099,240 +1112,103 @@ const RiskMitigationModal = ({
   onUpdateProject: (project: ProjectData) => void
 }) => {
   const [selectedRiskId, setSelectedRiskId] = useState<string | null>(null);
-  const [showNewStepForm, setShowNewStepForm] = useState(false);
-  const [newStep, setNewStep] = useState({ description: '', owner: '', dueDate: '', status: 'Pending' as const });
 
   if (!project) return null;
 
-  const handleAddMitigationStep = (riskId: string) => {
-    if (!newStep.description || !newStep.owner || !newStep.dueDate) return;
-    
-    const updatedProject = {
-      ...project,
-      risks: project.risks.map(r => {
-        if (r.id === riskId) {
-          const step: MitigationStep = {
-            id: Math.random().toString(36).substr(2, 9),
-            ...newStep
-          };
-          return {
-            ...r,
-            mitigationSteps: [...(r.mitigationSteps || []), step]
-          };
-        }
-        return r;
-      })
-    };
-    
-    onUpdateProject(updatedProject);
-    setNewStep({ description: '', owner: '', dueDate: '', status: 'Pending' });
-    setShowNewStepForm(false);
-  };
-
-  const handleUpdateStepStatus = (riskId: string, stepId: string, status: MitigationStep['status']) => {
-    const updatedProject = {
-      ...project,
-      risks: project.risks.map(r => {
-        if (r.id === riskId) {
-          return {
-            ...r,
-            mitigationSteps: r.mitigationSteps?.map(s => s.id === stepId ? { ...s, status } : s)
-          };
-        }
-        return r;
-      })
-    };
-    
-    onUpdateProject(updatedProject);
-  };
-
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-[120] flex items-center justify-center p-4">
-          <motion.div 
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            className="bg-white rounded-[2.5rem] w-full max-w-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]"
+    <WinDialog isOpen={isOpen} onClose={() => { onClose(); setSelectedRiskId(null); }} title={`Risk Mitigation - ${project.name}`} icon={AlertTriangle} maxWidth={560}>
+      {!selectedRiskId ? (
+        <div>
+          <div style={{ marginBottom: 8, fontSize: 11, fontFamily: 'Tahoma', fontWeight: 'bold', color: '#800000' }}>
+            ⚠ Identified Risks ({project.risks.length})
+          </div>
+          <table className="win-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Severity</th>
+                <th>Steps</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {project.risks.map((risk) => (
+                <tr key={risk.id}>
+                  <td style={{ fontFamily: 'Tahoma', fontSize: 11 }}>{risk.description}</td>
+                  <td><WinBadge text={risk.category} /></td>
+                  <td>
+                    <WinBadge 
+                      text={risk.severity}
+                      color={risk.severity === 'Critical' ? '#ffd4d4' : risk.severity === 'High' ? '#ffd4a0' : '#d4d4ff'}
+                    />
+                  </td>
+                  <td style={{ fontSize: 10, fontFamily: 'Tahoma' }}>{risk.mitigationSteps?.length || 0}</td>
+                  <td>
+                    <WinBtn onClick={() => setSelectedRiskId(risk.id)} style={{ padding: '1px 6px', fontSize: 10 }}>View</WinBtn>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div>
+          <button 
+            onClick={() => setSelectedRiskId(null)}
+            style={{ 
+              background: 'none', border: 'none', cursor: 'pointer', 
+              fontFamily: 'Tahoma', fontSize: 11, color: '#0000ff',
+              textDecoration: 'underline', marginBottom: 8, display: 'block'
+            }}
           >
-            <div className="p-8 border-b border-slate-100 flex justify-between items-start bg-slate-50/50">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-600 shadow-sm">
-                  <AlertTriangle size={24} />
+            ← Back to Risks
+          </button>
+          {(() => {
+            const risk = project.risks.find(r => r.id === selectedRiskId);
+            if (!risk) return null;
+            return (
+              <div className="win-group" style={{ position: 'relative' }}>
+                <span className="win-group-label">{risk.description}</span>
+                <div style={{ marginTop: 8, fontSize: 11, fontFamily: 'Tahoma', color: '#404040', marginBottom: 8 }}>
+                  Strategy: {risk.mitigation}
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900">Risk Mitigation Workflow</h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Project: {project.name}</p>
-                </div>
+                {risk.mitigationSteps && risk.mitigationSteps.length > 0 && (
+                  <table className="win-table">
+                    <thead>
+                      <tr>
+                        <th>Step</th>
+                        <th>Owner</th>
+                        <th>Due</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {risk.mitigationSteps.map(step => (
+                        <tr key={step.id}>
+                          <td style={{ fontFamily: 'Tahoma', fontSize: 11 }}>{step.description}</td>
+                          <td style={{ fontFamily: 'Tahoma', fontSize: 11 }}>{step.owner}</td>
+                          <td style={{ fontFamily: 'Tahoma', fontSize: 10 }}>{new Date(step.dueDate).toLocaleDateString()}</td>
+                          <td>
+                            <WinBadge 
+                              text={step.status}
+                              color={step.status === 'Completed' ? '#d4ffd4' : step.status === 'In Progress' ? '#d4d4ff' : '#d4d0c8'}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
-              <button 
-                onClick={() => { onClose(); setSelectedRiskId(null); }} 
-                className="p-3 hover:bg-white rounded-2xl text-slate-400 transition-all shadow-sm"
-              >
-                <X size={20} />
-              </button>
-            </div>
-            
-            <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
-              {!selectedRiskId ? (
-                <div className="space-y-4">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4">Identified Risks</p>
-                  {project.risks.map((risk) => (
-                    <button 
-                      key={risk.id} 
-                      onClick={() => setSelectedRiskId(risk.id)}
-                      className="w-full text-left p-6 rounded-3xl border border-slate-100 hover:border-orange-200 hover:bg-orange-50/30 transition-all group"
-                    >
-                      <div className="flex justify-between items-start mb-3">
-                        <span className={cn(
-                          "px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider",
-                          risk.severity === 'Critical' ? "bg-rose-100 text-rose-700" :
-                          risk.severity === 'High' ? "bg-orange-100 text-orange-700" : "bg-blue-100 text-blue-700"
-                        )}>
-                          {risk.severity} Severity
-                        </span>
-                        <ArrowRight size={16} className="text-slate-300 group-hover:text-orange-500 group-hover:translate-x-1 transition-all" />
-                      </div>
-                      <p className="font-bold text-slate-900 mb-2">{risk.description}</p>
-                      <div className="flex items-center gap-4 text-[10px] text-slate-500 font-medium">
-                        <span className="flex items-center gap-1"><Shield size={12} /> {risk.mitigationSteps?.length || 0} Steps</span>
-                        <span className="flex items-center gap-1"><Target size={12} /> {risk.category}</span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="space-y-8">
-                  <button 
-                    onClick={() => setSelectedRiskId(null)}
-                    className="flex items-center gap-2 text-slate-400 hover:text-slate-900 transition-colors text-[10px] font-bold uppercase tracking-widest"
-                  >
-                    <ArrowLeft size={14} /> Back to Risks
-                  </button>
-
-                  {(() => {
-                    const risk = project.risks.find(r => r.id === selectedRiskId);
-                    if (!risk) return null;
-
-                    return (
-                      <>
-                        <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
-                          <h4 className="font-bold text-slate-900 mb-2">{risk.description}</h4>
-                          <p className="text-xs text-slate-500 leading-relaxed italic">Strategy: {risk.mitigation}</p>
-                        </div>
-
-                        <div>
-                          <div className="flex justify-between items-center mb-6">
-                            <h5 className="text-sm font-bold text-slate-900 uppercase tracking-widest">Mitigation Steps</h5>
-                            <button 
-                              onClick={() => setShowNewStepForm(true)}
-                              className="flex items-center gap-2 text-[10px] font-bold text-orange-500 hover:text-orange-600 uppercase tracking-widest"
-                            >
-                              <Plus size={14} /> Add Step
-                            </button>
-                          </div>
-
-                          <div className="space-y-4">
-                            {risk.mitigationSteps?.map((step) => (
-                              <div key={step.id} className="p-5 bg-white rounded-2xl border border-slate-100 shadow-sm">
-                                <div className="flex justify-between items-start mb-3">
-                                  <p className="text-sm font-bold text-slate-900">{step.description}</p>
-                                  <select 
-                                    value={step.status}
-                                    onChange={(e) => handleUpdateStepStatus(risk.id, step.id, e.target.value as any)}
-                                    className={cn(
-                                      "text-[10px] font-bold px-2 py-1 rounded-lg border-none focus:ring-0 cursor-pointer",
-                                      step.status === 'Completed' ? "bg-emerald-50 text-emerald-600" :
-                                      step.status === 'In Progress' ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-600"
-                                    )}
-                                  >
-                                    <option value="Pending">Pending</option>
-                                    <option value="In Progress">In Progress</option>
-                                    <option value="Completed">Completed</option>
-                                  </select>
-                                </div>
-                                <div className="flex items-center gap-6">
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-[8px] font-bold text-slate-500">
-                                      {step.owner.split(' ').map(n => n[0]).join('')}
-                                    </div>
-                                    <span className="text-[10px] font-bold text-slate-500 uppercase">{step.owner}</span>
-                                  </div>
-                                  <div className="flex items-center gap-2 text-slate-400">
-                                    <Calendar size={12} />
-                                    <span className="text-[10px] font-bold uppercase">{new Date(step.dueDate).toLocaleDateString()}</span>
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-
-                            {showNewStepForm && (
-                              <motion.div 
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className="p-6 bg-slate-900 rounded-3xl shadow-xl space-y-4"
-                              >
-                                <p className="text-[10px] font-bold text-orange-500 uppercase tracking-widest">New Mitigation Step</p>
-                                <input 
-                                  type="text"
-                                  placeholder="Step description..."
-                                  value={newStep.description}
-                                  onChange={(e) => setNewStep({ ...newStep, description: e.target.value })}
-                                  className="w-full bg-white/10 border border-white/20 rounded-xl py-2 px-4 text-sm text-white focus:outline-none focus:border-orange-500"
-                                />
-                                <div className="grid grid-cols-2 gap-4">
-                                  <input 
-                                    type="text"
-                                    placeholder="Owner name"
-                                    value={newStep.owner}
-                                    onChange={(e) => setNewStep({ ...newStep, owner: e.target.value })}
-                                    className="bg-white/10 border border-white/20 rounded-xl py-2 px-4 text-sm text-white focus:outline-none focus:border-orange-500"
-                                  />
-                                  <input 
-                                    type="date"
-                                    value={newStep.dueDate}
-                                    onChange={(e) => setNewStep({ ...newStep, dueDate: e.target.value })}
-                                    className="bg-white/10 border border-white/20 rounded-xl py-2 px-4 text-sm text-white focus:outline-none focus:border-orange-500"
-                                  />
-                                </div>
-                                <div className="flex gap-2 pt-2">
-                                  <button 
-                                    onClick={() => handleAddMitigationStep(risk.id)}
-                                    className="flex-1 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold text-sm transition-all"
-                                  >
-                                    Save Step
-                                  </button>
-                                  <button 
-                                    onClick={() => setShowNewStepForm(false)}
-                                    className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold text-sm transition-all"
-                                  >
-                                    Cancel
-                                  </button>
-                                </div>
-                              </motion.div>
-                            )}
-                          </div>
-                        </div>
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
-            </div>
-
-            <div className="p-8 border-t border-slate-100 bg-slate-50/50">
-              <button 
-                onClick={() => { onClose(); setSelectedRiskId(null); }} 
-                className="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-slate-800 transition-all shadow-lg"
-              >
-                Close Workflow
-              </button>
-            </div>
-          </motion.div>
+            );
+          })()}
         </div>
       )}
-    </AnimatePresence>
+      <div style={{ borderTop: '1px solid #808080', paddingTop: 8, display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+        <WinBtn onClick={() => { onClose(); setSelectedRiskId(null); }}>Close</WinBtn>
+      </div>
+    </WinDialog>
   );
 };
 
@@ -1351,42 +1227,24 @@ const ExecutiveView = ({
 }) => {
   const [matrixFilter, setMatrixFilter] = useState('All');
   const [showRiskDetail, setShowRiskDetail] = useState<string | null>(null);
-  const [showReportModal, setShowReportModal] = useState(false);
-  const [showKPIInfo, setShowKPIInfo] = useState<string | null>(null);
-  const [showRiskMatrix, setShowRiskMatrix] = useState(false);
-  const [flippedCard, setFlippedCard] = useState<number | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     { role: 'model', content: "Good morning, Berkay. I've analyzed the Q3 risk profile. The 2 critical cases in Singapore require immediate attention to maintain the 94% health target." }
   ]);
   const [chatInput, setChatInput] = useState('');
   const [isChatTyping, setIsChatTyping] = useState(false);
-  const [nextOptions, setNextOptions] = useState<string[]>([]);
 
   const handleSendChat = async (text?: string) => {
     const messageText = text || chatInput;
     if (!messageText.trim() || isChatTyping) return;
-
     const userMessage: ChatMessage = { role: 'user', content: messageText };
     setChatMessages(prev => [...prev, userMessage]);
     setChatInput('');
     setIsChatTyping(true);
-    setNextOptions([]);
-
     try {
       const response = await getProjectAdvice([...chatMessages, userMessage]);
       setChatMessages(prev => [...prev, { role: 'model', content: response }]);
-      
-      // Dynamic follow-up options
-      if (messageText.toLowerCase().includes('risk')) {
-        setNextOptions(['View Risk Matrix', 'Mitigation Costs', 'Insurance Impact']);
-      } else if (messageText.toLowerCase().includes('budget')) {
-        setNextOptions(['Optimise Allocation', 'Q4 Projections', 'Vendor Audits']);
-      } else {
-        setNextOptions(['Deep Dive Analysis', 'Strategic Roadmap', 'Executive Summary']);
-      }
-    } catch (error) {
-      console.error('AI Chat Error:', error);
-      setChatMessages(prev => [...prev, { role: 'model', content: "I'm sorry, I'm having trouble connecting to the strategic advisor right now. Please try again later." }]);
+    } catch {
+      setChatMessages(prev => [...prev, { role: 'model', content: "Error connecting to advisor. Please try again." }]);
     } finally {
       setIsChatTyping(false);
     }
@@ -1397,514 +1255,233 @@ const ExecutiveView = ({
   const avgProgress = projects.reduce((acc, p) => acc + p.timeline.progress, 0) / projects.length;
   
   const categoryData = [
-    { name: 'Commercial', value: projects.filter(p => p.category === 'Commercial').length, color: '#3b82f6' },
-    { name: 'Residential', value: projects.filter(p => p.category === 'Residential').length, color: '#f97316' },
-    { name: 'Industrial', value: projects.filter(p => p.category === 'Industrial').length, color: '#10b981' },
-    { name: 'Infrastructure', value: projects.filter(p => p.category === 'Infrastructure').length, color: '#8b5cf6' },
+    { name: 'Commercial', value: projects.filter(p => p.category === 'Commercial').length, color: '#000080' },
+    { name: 'Residential', value: projects.filter(p => p.category === 'Residential').length, color: '#800000' },
+    { name: 'Industrial', value: projects.filter(p => p.category === 'Industrial').length, color: '#008000' },
+    { name: 'Infrastructure', value: projects.filter(p => p.category === 'Infrastructure').length, color: '#808000' },
   ].filter(c => c.value > 0);
 
   const filteredProjects = matrixFilter === 'All' 
     ? projects 
     : projects.filter(p => p.health === matrixFilter || p.category === matrixFilter);
 
-  const milestones = [
-    { id: 'p1', title: 'Skyline Phase II Completion', date: 'Dec 2026', status: 'On Track', projectId: '1' },
-    { id: 'p2', title: 'Global Sustainability Audit', date: 'May 2025', status: 'Urgent', projectId: '2' },
-    { id: 'p3', title: 'New Market Entry: Singapore', date: 'Aug 2025', status: 'Planning', projectId: '3' },
-    { id: 'p4', title: 'AI Integration Rollout', date: 'Oct 2025', status: 'On Track', projectId: '1' },
-  ];
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="space-y-8 pb-12"
-    >
-      {/* Formal Executive Profile Header */}
-      <div className="bg-white rounded-3xl p-8 md:p-10 border border-slate-200 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-slate-50 skew-x-12 translate-x-20" />
-        
-        <div className="relative flex flex-col lg:flex-row items-center lg:items-start gap-12">
-          {/* Profile Image with Formal Controls */}
-          <div className="relative group">
-            <div className="w-44 h-44 rounded-2xl overflow-hidden border-4 border-white shadow-2xl bg-slate-100">
-              <img 
-                src={profilePhoto} 
-                alt="Berkay Baykal"
-                className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
-              />
-              <button 
-                onClick={onUpdatePhoto}
-                className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-2"
-              >
-                <Camera size={24} />
-                <span className="text-[10px] font-bold uppercase tracking-widest">Update Photo</span>
-              </button>
-            </div>
-            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] shadow-lg whitespace-nowrap">
-              Executive Office
-            </div>
-          </div>
-
-          <div className="flex-1 text-center lg:text-left">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-              <div>
-                <h2 className="text-4xl font-serif font-bold text-slate-900 mb-2">Berkay Baykal</h2>
-                <div className="flex items-center justify-center lg:justify-start gap-3">
-                  <span className="text-sm font-bold text-slate-500 uppercase tracking-[0.3em]">Founder & Chief Executive Officer</span>
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                </div>
-              </div>
-              <div className="flex flex-wrap justify-center gap-3">
-                <button 
-                  onClick={() => onNavigate('advisor')}
-                  className="px-8 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-sm transition-all shadow-lg flex items-center gap-2 group"
-                >
-                  <MessageSquare size={18} className="group-hover:scale-110 transition-transform" />
-                  Open Strategic Chat
-                </button>
-                <button 
-                  onClick={() => setShowReportModal(true)}
-                  className="px-8 py-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-orange-200 flex items-center gap-2 group"
-                >
-                  <FileText size={18} className="group-hover:scale-110 transition-transform" />
-                  Generate AI Report
-                </button>
-              </div>
-            </div>
-
-            {/* Top 3 Strategic KPIs with Redirection */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-              <button 
-                onClick={() => setShowKPIInfo('Portfolio Health')}
-                className="group p-6 bg-slate-50 hover:bg-white hover:shadow-xl hover:shadow-slate-200/50 rounded-2xl border border-slate-100 transition-all text-left"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
-                    <Activity size={20} />
-                  </div>
-                  <ArrowRight size={16} className="text-slate-300 group-hover:text-emerald-500 group-hover:translate-x-1 transition-all" />
-                </div>
-                <p className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-1">Portfolio Health</p>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-slate-900">94%</span>
-                  <span className="text-xs font-bold text-emerald-600">Optimal</span>
-                </div>
-                <p className="mt-2 text-[10px] text-slate-500 leading-relaxed">Click to analyze the 6% variance factors in current projects.</p>
-              </button>
-
-              <button 
-                onClick={() => setShowKPIInfo('Budget Efficiency')}
-                className="group p-6 bg-slate-50 hover:bg-white hover:shadow-xl hover:shadow-slate-200/50 rounded-2xl border border-slate-100 transition-all text-left"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
-                    <DollarSign size={20} />
-                  </div>
-                  <ArrowRight size={16} className="text-slate-300 group-hover:text-blue-500 group-hover:translate-x-1 transition-all" />
-                </div>
-                <p className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-1">Budget Efficiency</p>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-slate-900">82%</span>
-                  <span className="text-xs font-bold text-blue-600">Utilization</span>
-                </div>
-                <p className="mt-2 text-[10px] text-slate-500 leading-relaxed">View detailed capital expenditure vs. strategic allocation.</p>
-              </button>
-
-              <button 
-                onClick={() => setShowKPIInfo('Strategic Alignment')}
-                className="group p-6 bg-slate-50 hover:bg-white hover:shadow-xl hover:shadow-slate-200/50 rounded-2xl border border-slate-100 transition-all text-left"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center text-orange-600 group-hover:scale-110 transition-transform">
-                    <Target size={20} />
-                  </div>
-                  <ArrowRight size={16} className="text-slate-300 group-hover:text-orange-500 group-hover:translate-x-1 transition-all" />
-                </div>
-                <p className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mb-1">Strategic Alignment</p>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-slate-900">88%</span>
-                  <span className="text-xs font-bold text-orange-600">On Track</span>
-                </div>
-                <p className="mt-2 text-[10px] text-slate-500 leading-relaxed">Track progress against Net Zero 2030 and expansion goals.</p>
-              </button>
-            </div>
-          </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {/* Executive Profile */}
+      <div className="win-window" style={{ padding: 0 }}>
+        <div style={{ background: 'linear-gradient(to right, #0a246a, #3a6ea5)', padding: '3px 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+          <Award size={12} color="white" />
+          <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Executive Dashboard — Berkay Baykal, Founder & CEO</span>
         </div>
-      </div>
-
-      {/* Portfolio Master Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Total Asset Value" value={`$${(totalValue / 1000000).toFixed(1)}M`} change="+15%" icon={DollarSign} trend="up" />
-        <StatCard title="Capital Utilization" value={`${((totalSpent / totalValue) * 100).toFixed(1)}%`} change="+2.4%" icon={Activity} trend="up" />
-        <StatCard title="Strategic Progress" value={`${avgProgress.toFixed(0)}%`} change="+4.2%" icon={Zap} trend="up" />
-        <StatCard title="Active Risks" value={projects.reduce((acc, p) => acc + p.risks.length, 0).toString()} change="-12%" icon={AlertTriangle} trend="down" />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Financial Performance Chart */}
-        <div id="financial-performance" className="lg:col-span-2 bg-white rounded-3xl border border-slate-100 shadow-sm p-8">
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h3 className="text-xl font-bold text-slate-900">Portfolio Financial Performance</h3>
-              <p className="text-sm text-slate-500">Aggregated budget vs. actual expenditure across all sectors.</p>
-            </div>
-            <div className="flex gap-2">
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-orange-50 rounded-lg">
-                <div className="w-2 h-2 rounded-full bg-orange-500" />
-                <span className="text-[10px] font-bold text-orange-700">Budget</span>
-              </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 rounded-lg">
-                <div className="w-2 h-2 rounded-full bg-blue-500" />
-                <span className="text-[10px] font-bold text-blue-700">Actual</span>
-              </div>
+        <div style={{ padding: 8, display: 'flex', alignItems: 'center', gap: 12, borderBottom: '1px solid #808080' }}>
+          <div className="win-sunken" style={{ width: 60, height: 60, overflow: 'hidden', flexShrink: 0 }}>
+            <img src={profilePhoto} alt="Berkay Baykal" style={{ width: '100%', height: '100%', objectFit: 'cover' }} referrerPolicy="no-referrer" />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 16, fontWeight: 'bold', fontFamily: 'Tahoma', color: '#000080' }}>Berkay Baykal</div>
+            <div style={{ fontSize: 10, fontFamily: 'Tahoma', color: '#808080', marginBottom: 4 }}>Founder &amp; Chief Executive Officer</div>
+            <div style={{ display: 'flex', gap: 4 }}>
+              <WinBtn onClick={() => onNavigate('advisor')} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                <MessageSquare size={10} /> Strategic Chat
+              </WinBtn>
+              <WinBtn onClick={onUpdatePhoto} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+                <Camera size={10} /> Update Photo
+              </WinBtn>
             </div>
           </div>
-          <div className="h-[350px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={projects.map(p => ({ name: p.name.split(' ')[0], budget: p.budget / 1000000, spent: p.spent / 1000000 }))}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={(v) => `$${v}M`} />
-                <Tooltip 
-                  cursor={{ fill: '#f8fafc' }}
-                  contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 25px -5px rgb(0 0 0 / 0.1)' }}
-                />
-                <Bar dataKey="budget" fill="#f97316" radius={[4, 4, 0, 0]} barSize={20} />
-                <Bar dataKey="spent" fill="#3b82f6" radius={[4, 4, 0, 0]} barSize={20} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Portfolio Distribution */}
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-8">
-          <h3 className="text-xl font-bold text-slate-900 mb-2">Sector Distribution</h3>
-          <p className="text-sm text-slate-500 mb-8">Portfolio balance by project category.</p>
-          <div className="h-[250px] w-full relative">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={categoryData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={80}
-                  paddingAngle={8}
-                  dataKey="value"
-                >
-                  {categoryData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <p className="text-2xl font-bold text-slate-900">{projects.length}</p>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Projects</p>
-            </div>
-          </div>
-          <div className="mt-8 space-y-4">
-            {categoryData.map((c, i) => (
-              <div key={i} className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: c.color }} />
-                  <span className="text-sm font-medium text-slate-600">{c.name}</span>
-                </div>
-                <span className="text-sm font-bold text-slate-900">{((c.value / projects.length) * 100).toFixed(0)}%</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Strategic Milestones (Replaced Resource Allocation) */}
-        <div id="strategic-milestones" className="bg-white rounded-3xl border border-slate-100 shadow-sm p-8">
-          <div className="flex justify-between items-center mb-6">
-            <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <Target className="text-orange-500" size={20} />
-              Strategic Milestones
-            </h3>
-            <button className="text-[10px] font-bold text-orange-500 uppercase tracking-widest hover:underline">Track All</button>
-          </div>
-          <div className="space-y-6">
-            {milestones.map((m, i) => (
-              <div 
-                key={i} 
-                className="group flex gap-4 cursor-pointer p-2 -m-2 rounded-xl hover:bg-slate-50 transition-all"
-                onClick={() => onNavigate('portfolio', m.projectId)}
-              >
-                <div className="flex flex-col items-center">
-                  <div className={cn(
-                    "w-3 h-3 rounded-full shadow-[0_0_8px_rgba(249,115,22,0.4)] transition-transform group-hover:scale-125",
-                    m.status === 'Urgent' ? "bg-rose-500" : m.status === 'Planning' ? "bg-blue-500" : "bg-orange-500"
-                  )} />
-                  {i !== milestones.length - 1 && <div className="w-0.5 h-full bg-slate-100 my-1" />}
-                </div>
-                <div className="flex-1">
-                  <div className="flex justify-between items-start">
-                    <p className="text-sm font-bold text-slate-900 group-hover:text-orange-600 transition-colors">{m.title}</p>
-                    <ArrowUpRight size={14} className="text-slate-300 opacity-0 group-hover:opacity-100 transition-all" />
-                  </div>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[10px] text-slate-500 font-medium">{m.date}</span>
-                    <span className={cn(
-                      "text-[10px] font-bold px-1.5 py-0.5 rounded",
-                      m.status === 'Urgent' ? "bg-rose-50 text-rose-600" : 
-                      m.status === 'Planning' ? "bg-blue-50 text-blue-600" : "bg-slate-50 text-slate-600"
-                    )}>{m.status}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <button className="w-full mt-8 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-slate-800 transition-colors">
-            View Strategic Roadmap
-          </button>
-        </div>
-
-        {/* Executive Project Matrix (Optimized) */}
-        <div id="project-matrix" className="lg:col-span-2 bg-white rounded-3xl border border-slate-100 shadow-sm p-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-            <div>
-              <h3 className="text-xl font-bold text-slate-900">Executive Project Matrix</h3>
-              <p className="text-sm text-slate-500">Real-time oversight of critical performance vectors.</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex bg-slate-100 p-1 rounded-xl">
-                {['All', 'On Track', 'At Risk', 'Delayed'].map(f => (
-                  <button
-                    key={f}
-                    onClick={() => setMatrixFilter(f)}
-                    className={cn(
-                      "px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all",
-                      matrixFilter === f ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
-                    )}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
-              <button className="p-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-slate-600 transition-colors">
-                <Search size={18} />
-              </button>
-            </div>
-          </div>
-          
-          <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
-            {filteredProjects.map(project => (
-              <div key={project.id} className="group p-4 rounded-2xl border border-slate-50 hover:border-slate-200 hover:bg-slate-50/50 transition-all">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex items-center gap-4 min-w-[240px]">
-                    <div className={cn(
-                      "w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg",
-                      project.health === 'On Track' ? "bg-emerald-500" : 
-                      project.health === 'At Risk' ? "bg-orange-500" : "bg-rose-500"
-                    )}>
-                      {project.name[0]}
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-slate-900 text-sm">{project.name}</h4>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{project.category}</span>
-                        <span className="text-[9px] font-bold text-slate-500">ID: {project.id.padStart(4, '0')}</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div>
-                      <p className="text-[9px] font-bold text-slate-400 uppercase mb-1">Financials</p>
-                      <p className="text-xs font-bold text-slate-700">${(project.spent / 1000000).toFixed(1)}M / ${(project.budget / 1000000).toFixed(1)}M</p>
-                    </div>
-                    <div>
-                      <p className="text-[9px] font-bold text-slate-400 uppercase mb-1">Progress</p>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1 bg-slate-200 rounded-full overflow-hidden max-w-[50px]">
-                          <div className="h-full bg-slate-900" style={{ width: `${project.timeline.progress}%` }} />
-                        </div>
-                        <span className="text-xs font-bold text-slate-700">{project.timeline.progress}%</span>
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-[9px] font-bold text-slate-400 uppercase mb-1">Health</p>
-                      <span className={cn(
-                        "text-xs font-bold",
-                        project.health === 'On Track' ? "text-emerald-600" : 
-                        project.health === 'At Risk' ? "text-orange-600" : "text-rose-600"
-                      )}>{project.health}</span>
-                    </div>
-                    <div>
-                      <p className="text-[9px] font-bold text-slate-400 uppercase mb-1">Risks</p>
-                      <button 
-                        onClick={() => setShowRiskDetail(project.id)}
-                        className={cn(
-                          "text-xs font-bold underline underline-offset-4",
-                          project.risks.length > 0 ? "text-rose-500" : "text-emerald-500"
-                        )}
-                      >
-                        {project.risks.length} Active
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <button 
-                    onClick={() => onNavigate('portfolio', project.id)}
-                    className="p-2 hover:bg-slate-900 hover:text-white rounded-lg text-slate-400 transition-all"
-                  >
-                    <ArrowUpRight size={18} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Portfolio Risk Heatmap with Flip Cards */}
-        <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-100 shadow-sm p-8">
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h3 className="text-xl font-bold text-slate-900">Portfolio Risk Heatmap</h3>
-              <p className="text-sm text-slate-500">Interactive matrix: Impact vs. Probability.</p>
-            </div>
-            <button 
-              onClick={() => setShowRiskMatrix(true)}
-              className="text-xs font-bold text-orange-500 hover:text-orange-600 transition-colors"
-            >
-              View Detailed Matrix
-            </button>
-          </div>
-          
-          <div className="grid grid-cols-3 grid-rows-3 gap-4 h-[350px]">
+          {/* KPI mini cards */}
+          <div style={{ display: 'flex', gap: 6 }}>
             {[
-              { label: 'Critical', count: 2, color: 'bg-rose-500', detail: 'Supply chain delays in Skyline Phase II and regulatory hurdles in Singapore.' },
-              { label: 'High Risk', count: 3, color: 'bg-rose-400', detail: 'Labor shortages in 3 residential projects affecting Q3 timelines.' },
-              { label: 'Monitor', count: 5, color: 'bg-orange-400', detail: 'Material cost fluctuations within 5% margin of error.' },
-              { label: 'Moderate', count: 4, color: 'bg-orange-300', detail: 'Minor weather delays in infrastructure sector.' },
-              { label: 'Stable', count: 8, color: 'bg-emerald-400', detail: 'Operational efficiency exceeding benchmarks.' },
-              { label: 'Optimal', count: 12, color: 'bg-emerald-500', detail: 'No significant risks identified in these projects.' },
-              { label: 'Low', count: 6, color: 'bg-blue-400', detail: 'Standard operational risks under control.' },
-              { label: 'Insignificant', count: 9, color: 'bg-blue-300', detail: 'Negligible impact factors.' },
-              { label: 'Mitigated', count: 15, color: 'bg-slate-400', detail: 'Previously identified risks successfully resolved.' },
-            ].map((cell, i) => (
-              <div 
-                key={i} 
-                className="relative perspective-1000 h-full w-full cursor-pointer"
-                onClick={() => setFlippedCard(flippedCard === i ? null : i)}
-              >
-                <motion.div 
-                  className="w-full h-full relative transition-all duration-500 preserve-3d"
-                  animate={{ rotateY: flippedCard === i ? 180 : 0 }}
-                >
-                  {/* Front */}
-                  <div className={cn(
-                    "absolute inset-0 backface-hidden rounded-2xl flex flex-col items-center justify-center p-4 border border-white/20 shadow-sm",
-                    cell.color, "text-white"
-                  )}>
-                    <span className="text-3xl font-bold">{cell.count}</span>
-                    <span className="text-[9px] font-bold uppercase tracking-widest opacity-80">{cell.label}</span>
-                  </div>
-                  {/* Back */}
-                  <div className="absolute inset-0 backface-hidden rounded-2xl bg-slate-900 text-white p-4 flex flex-col justify-center rotate-y-180">
-                    <p className="text-[10px] font-bold text-orange-500 uppercase tracking-widest mb-2">{cell.label} Context</p>
-                    <p className="text-[11px] leading-relaxed text-slate-300">{cell.detail}</p>
-                  </div>
-                </motion.div>
+              { label: 'Portfolio Health', value: '94%', note: 'Optimal' },
+              { label: 'Budget Efficiency', value: '82%', note: 'Utilization' },
+              { label: 'Strategic Alignment', value: '88%', note: 'On Track' }
+            ].map(kpi => (
+              <div key={kpi.label} className="win-sunken" style={{ padding: '4px 8px', background: '#fff', minWidth: 90, textAlign: 'center' }}>
+                <div style={{ fontSize: 16, fontWeight: 'bold', fontFamily: 'Tahoma', color: '#000080' }}>{kpi.value}</div>
+                <div style={{ fontSize: 9, fontFamily: 'Tahoma', color: '#808080' }}>{kpi.label}</div>
+                <div style={{ fontSize: 9, fontFamily: 'Tahoma', color: '#008000', fontWeight: 'bold' }}>{kpi.note}</div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* AI Strategic Advisor Chat Interface */}
-        <div className="bg-slate-900 rounded-3xl shadow-2xl p-8 text-white flex flex-col h-[480px]">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center">
-              <Bot size={20} />
-            </div>
-            <div>
-              <h3 className="font-bold">Strategic Advisor</h3>
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">AI-Powered Intelligence</p>
+        {/* Stats */}
+        <div style={{ padding: 6, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, borderBottom: '1px solid #808080' }}>
+          <StatCard title="Total Asset Value" value={`$${(totalValue / 1000000).toFixed(1)}M`} change="+15%" icon={DollarSign} trend="up" />
+          <StatCard title="Capital Utilization" value={`${((totalSpent / totalValue) * 100).toFixed(1)}%`} change="+2.4%" icon={Activity} trend="up" />
+          <StatCard title="Strategic Progress" value={`${avgProgress.toFixed(0)}%`} change="+4.2%" icon={Zap} trend="up" />
+          <StatCard title="Active Risks" value={projects.reduce((acc, p) => acc + p.risks.length, 0).toString()} change="-12%" icon={AlertTriangle} trend="down" />
+        </div>
+
+        {/* Charts */}
+        <div style={{ padding: 6, display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 6, borderBottom: '1px solid #808080' }}>
+          <div className="win-group" style={{ position: 'relative' }}>
+            <span className="win-group-label">Portfolio Financial Performance</span>
+            <div style={{ marginTop: 8, height: 200 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={projects.map(p => ({ name: p.name.split(' ')[0], budget: p.budget / 1000000, spent: p.spent / 1000000 }))}>
+                  <CartesianGrid strokeDasharray="2 2" stroke="#c0c0c0" />
+                  <XAxis dataKey="name" tick={{ fontSize: 9, fontFamily: 'Tahoma', fill: '#000' }} />
+                  <YAxis tick={{ fontSize: 9, fontFamily: 'Tahoma', fill: '#000' }} tickFormatter={(v) => `$${v}M`} />
+                  <Tooltip contentStyle={{ fontSize: 10, fontFamily: 'Tahoma', background: '#d4d0c8', border: '2px solid', borderColor: '#ffffff #404040 #404040 #ffffff', borderRadius: 0 }} />
+                  <Bar dataKey="budget" fill="#000080" name="Budget" />
+                  <Bar dataKey="spent" fill="#800000" name="Spent" />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
+          <div className="win-group" style={{ position: 'relative' }}>
+            <span className="win-group-label">Sector Distribution</span>
+            <div style={{ marginTop: 8, height: 160 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={categoryData} cx="50%" cy="50%" innerRadius={40} outerRadius={60} paddingAngle={4} dataKey="value">
+                    {categoryData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ fontSize: 10, fontFamily: 'Tahoma', background: '#d4d0c8', border: '2px solid', borderColor: '#ffffff #404040 #404040 #ffffff', borderRadius: 0 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div style={{ marginTop: 4 }}>
+              {categoryData.map((c) => (
+                <div key={c.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '2px 0', fontSize: 10, fontFamily: 'Tahoma' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <div style={{ width: 10, height: 10, background: c.color, flexShrink: 0 }} />
+                    <span>{c.name}</span>
+                  </div>
+                  <span style={{ fontWeight: 'bold' }}>{((c.value / projects.length) * 100).toFixed(0)}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
 
-          <div className="flex-1 space-y-4 overflow-y-auto mb-6 pr-2 custom-scrollbar">
+        {/* Project Matrix */}
+        <div style={{ padding: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+            <div style={{ fontSize: 10, fontWeight: 'bold', fontFamily: 'Tahoma', color: '#000080' }}>Executive Project Matrix</div>
+            <div style={{ display: 'flex', gap: 2 }}>
+              {['All', 'On Track', 'At Risk', 'Delayed'].map(f => (
+                <WinBtn 
+                  key={f} 
+                  onClick={() => setMatrixFilter(f)} 
+                  style={{ 
+                    padding: '1px 6px', fontSize: 10, minWidth: 40,
+                    background: matrixFilter === f ? '#000080' : '#d4d0c8',
+                    color: matrixFilter === f ? '#ffffff' : '#000000'
+                  }}
+                >
+                  {f}
+                </WinBtn>
+              ))}
+            </div>
+          </div>
+          <table className="win-table">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Category</th>
+                <th>Financials</th>
+                <th>Progress</th>
+                <th>Health</th>
+                <th>Risks</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredProjects.map(project => (
+                <tr key={project.id}>
+                  <td style={{ fontWeight: 'bold', fontFamily: 'Tahoma', fontSize: 11 }}>{project.name}</td>
+                  <td><WinBadge text={project.category} /></td>
+                  <td style={{ fontSize: 10, fontFamily: 'Tahoma' }}>${(project.spent / 1000000).toFixed(1)}M / ${(project.budget / 1000000).toFixed(1)}M</td>
+                  <td style={{ minWidth: 80 }}><WinProgress value={project.timeline.progress} /></td>
+                  <td>
+                    <WinBadge 
+                      text={project.health}
+                      color={project.health === 'On Track' ? '#d4ffd4' : project.health === 'At Risk' ? '#ffd4a0' : '#ffd4d4'}
+                    />
+                  </td>
+                  <td>
+                    <button 
+                      onClick={() => setShowRiskDetail(project.id)}
+                      style={{ 
+                        background: 'none', border: 'none', cursor: 'pointer',
+                        color: project.risks.length > 0 ? '#800000' : '#008000',
+                        fontFamily: 'Tahoma', fontSize: 10, textDecoration: 'underline'
+                      }}
+                    >
+                      {project.risks.length} Active
+                    </button>
+                  </td>
+                  <td>
+                    <WinBtn onClick={() => onNavigate('portfolio', project.id)} style={{ padding: '1px 6px', fontSize: 10 }}>→</WinBtn>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* AI Chat panel */}
+      <div className="win-window" style={{ padding: 0 }}>
+        <div style={{ background: 'linear-gradient(to right, #0a246a, #3a6ea5)', padding: '3px 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+          <Bot size={12} color="white" />
+          <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Strategic Advisor — AI-Powered Intelligence</span>
+          <div style={{ marginLeft: 8, width: 8, height: 8, background: '#00ff00', display: 'inline-block' }} />
+          <span style={{ fontSize: 9, color: '#90ff90', fontFamily: 'Tahoma' }}>Online</span>
+        </div>
+        <div style={{ padding: 6 }}>
+          <div className="win-sunken" style={{ 
+            background: '#fff', 
+            height: 150, 
+            overflowY: 'auto', 
+            padding: '4px 6px',
+            marginBottom: 6,
+            fontSize: 11,
+            fontFamily: 'Tahoma'
+          }}>
             {chatMessages.map((msg, i) => (
-              <div 
-                key={i} 
-                className={cn(
-                  "rounded-2xl p-4 border",
-                  msg.role === 'model' 
-                    ? "bg-white/5 border-white/10" 
-                    : "bg-orange-500/10 border-orange-500/20 text-right"
-                )}
-              >
-                {msg.role === 'model' && (
-                  <p className="text-[10px] text-orange-500 font-bold mb-2 uppercase tracking-widest">Advisor Insight</p>
-                )}
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  {msg.content}
-                </p>
+              <div key={i} style={{ 
+                marginBottom: 4,
+                padding: '3px 6px',
+                background: msg.role === 'model' ? '#d4d0f8' : '#d4f8d4',
+                border: '1px solid',
+                borderColor: msg.role === 'model' ? '#8080c0' : '#80c080'
+              }}>
+                <strong style={{ fontSize: 10, color: msg.role === 'model' ? '#000080' : '#006400' }}>
+                  {msg.role === 'model' ? '[Advisor]' : '[You]'}
+                </strong>{' '}
+                {msg.content}
               </div>
             ))}
             {isChatTyping && (
-              <div className="flex gap-2 items-center text-slate-500 px-4">
-                <div className="w-1.5 h-1.5 rounded-full bg-slate-500 animate-bounce" />
-                <div className="w-1.5 h-1.5 rounded-full bg-slate-500 animate-bounce [animation-delay:0.2s]" />
-                <div className="w-1.5 h-1.5 rounded-full bg-slate-500 animate-bounce [animation-delay:0.4s]" />
-              </div>
+              <div style={{ color: '#808080', fontStyle: 'italic', fontSize: 10, fontFamily: 'Tahoma' }}>Advisor is typing...</div>
             )}
           </div>
-
-          <div className="space-y-2">
-            <div className="flex flex-wrap gap-2 mb-2">
-              {['Analyse Q3 Risk Profile', 'Generate Budget Forecast', 'Resource Optimization', 'Market Expansion Strategy'].map((suggestion) => (
-                <button 
-                  key={suggestion}
-                  onClick={() => handleSendChat(suggestion)}
-                  className="py-2 px-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-[10px] font-bold transition-all text-left flex items-center gap-2 group"
-                >
-                  {suggestion}
-                  <ArrowRight size={10} className="opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                </button>
-              ))}
-            </div>
-
-            {nextOptions.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-4 p-3 bg-orange-500/10 rounded-xl border border-orange-500/20">
-                <p className="w-full text-[9px] font-bold text-orange-500 uppercase tracking-widest mb-1">Follow-up Actions</p>
-                {nextOptions.map((opt) => (
-                  <button 
-                    key={opt}
-                    onClick={() => handleSendChat(opt)}
-                    className="py-1.5 px-3 bg-orange-500/20 hover:bg-orange-500/30 rounded-lg text-[10px] font-bold text-orange-400 transition-all"
-                  >
-                    {opt}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <form onSubmit={(e) => { e.preventDefault(); handleSendChat(); }} className="relative mt-4">
-              <input 
-                type="text" 
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Ask Strategic Advisor..." 
-                className="w-full bg-white/10 border border-white/20 rounded-xl py-3 px-4 text-xs focus:outline-none focus:border-orange-500 transition-all pr-12"
-              />
-              <button 
-                type="submit"
-                disabled={isChatTyping}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-orange-500 rounded-lg disabled:opacity-50"
-              >
-                <Send size={14} />
-              </button>
-            </form>
+          <div style={{ display: 'flex', gap: 4, marginBottom: 4, flexWrap: 'wrap' }}>
+            {['Analyse Q3 Risk Profile', 'Generate Budget Forecast', 'Resource Optimization'].map((suggestion) => (
+              <WinBtn key={suggestion} onClick={() => handleSendChat(suggestion)} style={{ fontSize: 9, padding: '1px 6px', minWidth: 'auto' }}>
+                {suggestion}
+              </WinBtn>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 4 }}>
+            <input
+              type="text"
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSendChat()}
+              placeholder="Ask Strategic Advisor..."
+              className="win-input"
+              style={{ flex: 1 }}
+              disabled={isChatTyping}
+            />
+            <WinBtn onClick={() => handleSendChat()} disabled={isChatTyping} style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Send size={10} /> Send
+            </WinBtn>
           </div>
         </div>
       </div>
@@ -1915,163 +1492,13 @@ const ExecutiveView = ({
         project={projects.find(p => p.id === showRiskDetail) || null}
         onUpdateProject={onUpdateProject}
       />
-
-      {/* KPI Info Modal */}
-      <AnimatePresence>
-        {showKPIInfo && (
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-slate-100"
-            >
-              <h3 className="text-lg font-bold text-slate-900 mb-2">{showKPIInfo}</h3>
-              <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                {showKPIInfo === 'Portfolio Health' && "Aggregated health score across all active projects. 94% indicates that the majority of projects are meeting their primary milestones and budget targets."}
-                {showKPIInfo === 'Budget Efficiency' && "Measure of capital utilization vs. strategic allocation. 82% suggests high efficiency with room for strategic reinvestment."}
-                {showKPIInfo === 'Strategic Alignment' && "Tracking progress against core organizational goals like Net Zero 2030 and global market expansion."}
-              </p>
-              <button 
-                onClick={() => setShowKPIInfo(null)} 
-                className="w-full py-3 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors"
-              >
-                Got it
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* AI Report Customization Modal */}
-      <AnimatePresence>
-        {showReportModal && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-3xl w-full max-w-md p-8 shadow-2xl"
-            >
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold text-slate-900">Custom AI Report</h3>
-                <button onClick={() => setShowReportModal(false)} className="p-2 hover:bg-slate-100 rounded-xl transition-colors">
-                  <X size={20} />
-                </button>
-              </div>
-              
-              <div className="space-y-6 mb-8">
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">Sector Filter</label>
-                  <select className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm">
-                    <option>All Sectors</option>
-                    <option>Commercial</option>
-                    <option>Residential</option>
-                    <option>Infrastructure</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">Risk Threshold</label>
-                  <select className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm">
-                    <option>All Risks</option>
-                    <option>Critical Only</option>
-                    <option>High & Critical</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">Budget Range</label>
-                  <div className="flex gap-4">
-                    <input type="text" placeholder="Min" className="w-1/2 bg-slate-50 border-slate-200 rounded-xl px-4 py-2 text-sm" />
-                    <input type="text" placeholder="Max" className="w-1/2 bg-slate-50 border-slate-200 rounded-xl px-4 py-2 text-sm" />
-                  </div>
-                </div>
-              </div>
-
-              <button 
-                onClick={() => {
-                  alert('Generating customized AI report...');
-                  setShowReportModal(false);
-                }}
-                className="w-full py-4 bg-orange-500 text-white rounded-2xl font-bold hover:bg-orange-600 transition-all shadow-lg shadow-orange-200"
-              >
-                Generate Custom Report
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Detailed Risk Matrix Modal */}
-      <AnimatePresence>
-        {showRiskMatrix && (
-          <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-[40px] w-full max-w-4xl p-10 shadow-2xl overflow-hidden relative"
-            >
-              <button 
-                onClick={() => setShowRiskMatrix(false)}
-                className="absolute top-8 right-8 p-3 bg-slate-100 hover:bg-slate-200 rounded-2xl text-slate-600 transition-all"
-              >
-                <X size={24} />
-              </button>
-
-              <div className="mb-10">
-                <h3 className="text-3xl font-bold text-slate-900 mb-2">Detailed Portfolio Risk Matrix</h3>
-                <p className="text-slate-500">Comprehensive cross-sector risk analysis and probability mapping.</p>
-              </div>
-
-              <div className="grid grid-cols-4 gap-6 mb-10">
-                <div className="p-6 bg-rose-50 rounded-3xl border border-rose-100">
-                  <p className="text-[10px] font-bold text-rose-600 uppercase tracking-widest mb-1">Critical</p>
-                  <p className="text-2xl font-bold text-rose-900">2 Projects</p>
-                </div>
-                <div className="p-6 bg-orange-50 rounded-3xl border border-orange-100">
-                  <p className="text-[10px] font-bold text-orange-600 uppercase tracking-widest mb-1">High</p>
-                  <p className="text-2xl font-bold text-orange-900">3 Projects</p>
-                </div>
-                <div className="p-6 bg-amber-50 rounded-3xl border border-amber-100">
-                  <p className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mb-1">Medium</p>
-                  <p className="text-2xl font-bold text-amber-900">9 Projects</p>
-                </div>
-                <div className="p-6 bg-emerald-50 rounded-3xl border border-emerald-100">
-                  <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Low</p>
-                  <p className="text-2xl font-bold text-emerald-900">27 Projects</p>
-                </div>
-              </div>
-
-              <div className="bg-slate-50 rounded-3xl p-8 border border-slate-100">
-                <div className="grid grid-cols-4 gap-4">
-                  <div className="flex items-center justify-center font-bold text-slate-400 text-[10px] uppercase tracking-widest">Impact \ Prob</div>
-                  <div className="flex items-center justify-center font-bold text-slate-900 text-xs">Low</div>
-                  <div className="flex items-center justify-center font-bold text-slate-900 text-xs">Medium</div>
-                  <div className="flex items-center justify-center font-bold text-slate-900 text-xs">High</div>
-                  
-                  <div className="flex items-center justify-center font-bold text-slate-900 text-xs">High</div>
-                  <div className="h-20 bg-amber-400 rounded-2xl flex items-center justify-center text-white font-bold">4</div>
-                  <div className="h-20 bg-orange-500 rounded-2xl flex items-center justify-center text-white font-bold">3</div>
-                  <div className="h-20 bg-rose-500 rounded-2xl flex items-center justify-center text-white font-bold shadow-lg shadow-rose-200">2</div>
-
-                  <div className="flex items-center justify-center font-bold text-slate-900 text-xs">Medium</div>
-                  <div className="h-20 bg-emerald-400 rounded-2xl flex items-center justify-center text-white font-bold">8</div>
-                  <div className="h-20 bg-amber-400 rounded-2xl flex items-center justify-center text-white font-bold">5</div>
-                  <div className="h-20 bg-orange-500 rounded-2xl flex items-center justify-center text-white font-bold">1</div>
-
-                  <div className="flex items-center justify-center font-bold text-slate-900 text-xs">Low</div>
-                  <div className="h-20 bg-emerald-500 rounded-2xl flex items-center justify-center text-white font-bold">15</div>
-                  <div className="h-20 bg-emerald-400 rounded-2xl flex items-center justify-center text-white font-bold">9</div>
-                  <div className="h-20 bg-amber-400 rounded-2xl flex items-center justify-center text-white font-bold">3</div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+    </div>
   );
 };
+
+// ============================================================
+// Main App
+// ============================================================
 
 export default function App() {
   const [role, setRole] = useState<UserRole>('customer');
@@ -2097,12 +1524,9 @@ export default function App() {
     setActiveTab(tab);
     if (projectId) {
       setSelectedProjectId(projectId);
-      // Give React time to switch tabs before scrolling
       setTimeout(() => {
         const element = document.getElementById(`project-row-${projectId}`);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        if (element) element.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 100);
     } else {
       setSelectedProjectId(null);
@@ -2129,503 +1553,493 @@ export default function App() {
           date: new Date().toISOString().split('T')[0],
           author: 'Archana K.'
         };
-        const updatedProject = {
-          ...p,
-          statusUpdates: [...(p.statusUpdates || []), newUpdate]
-        };
-        if (selectedProjectForDetail?.id === projectId) {
-          setSelectedProjectForDetail(updatedProject);
-        }
+        const updatedProject = { ...p, statusUpdates: [...(p.statusUpdates || []), newUpdate] };
+        if (selectedProjectForDetail?.id === projectId) setSelectedProjectForDetail(updatedProject);
         return updatedProject;
       }
       return p;
     }));
   };
 
-  const scrollToBottom = () => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
   useEffect(() => {
-    if (activeTab === 'overview' || activeTab === 'portfolio') {
-      scrollToBottom();
-    }
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, activeTab]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim()) return;
-
     const userMessage: ChatMessage = { role: 'user', content: input };
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsTyping(true);
-
     try {
       const advice = await getProjectAdvice([...messages, userMessage]);
       setMessages(prev => [...prev, { role: 'model', content: advice }]);
-    } catch (error) {
+    } catch {
       setMessages(prev => [...prev, { role: 'model', content: "Sorry, I encountered an error. Please try again." }]);
     } finally {
       setIsTyping(false);
     }
   };
 
+  // Sidebar navigation items per role
+  const navItems: Record<UserRole, { id: string, label: string, icon: any }[]> = {
+    customer: [
+      { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+      { id: 'advisor', label: 'AI Advisor', icon: MessageSquare },
+      { id: 'vault', label: 'Document Vault', icon: FileText },
+      { id: 'scheduler', label: 'Scheduler', icon: CalendarDays },
+    ],
+    employee: [
+      { id: 'portfolio', label: 'Portfolio', icon: Briefcase },
+      { id: 'advisor', label: 'AI Advisor', icon: MessageSquare },
+      { id: 'risks', label: 'Risk Matrix', icon: AlertTriangle },
+      { id: 'estimator', label: 'Cost Estimator', icon: Calculator },
+    ],
+    admin: [
+      { id: 'admin', label: 'Admin Panel', icon: Shield },
+      { id: 'admin-users', label: 'Users', icon: Users },
+      { id: 'admin-system', label: 'System', icon: Settings },
+    ],
+    executive: [
+      { id: 'executive', label: 'Master View', icon: Award },
+      { id: 'portfolio', label: 'Portfolio', icon: Briefcase },
+      { id: 'strategic', label: 'Strategic', icon: TrendingUp },
+    ],
+  };
+
   return (
-    <div className="flex h-screen bg-slate-50 font-sans text-slate-900 overflow-hidden">
-      {/* Sidebar */}
-      <AnimatePresence mode="wait">
-        {sidebarOpen && (
-          <motion.aside 
-            initial={{ x: -300, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: -300, opacity: 0 }}
-            className="w-72 bg-white border-r border-slate-200 flex flex-col z-50"
-          >
-            <div className="p-8">
-              <div className="flex items-center gap-3 mb-10">
-                <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white shadow-lg shadow-orange-200">
-                  <TrendingUp size={24} />
-                </div>
-                <div>
-                  <h1 className="text-xl font-bold tracking-tight text-slate-900">Accurise</h1>
-                  <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-orange-500">Consulting</p>
-                </div>
-              </div>
+    <div style={{ 
+      display: 'flex', 
+      height: '100vh', 
+      background: '#d4d0c8', 
+      fontFamily: 'Tahoma, MS Sans Serif, Arial, sans-serif',
+      fontSize: 11,
+      overflow: 'hidden',
+      flexDirection: 'column'
+    }}>
+      {/* Top menu bar - Win2K style */}
+      <div style={{
+        background: 'linear-gradient(to bottom, #3a6ea5, #1a3ea5)',
+        height: 28,
+        display: 'flex',
+        alignItems: 'center',
+        padding: '0 8px',
+        gap: 4,
+        flexShrink: 0,
+        borderBottom: '2px solid #0a246a'
+      }}>
+        {/* Logo */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 12 }}>
+          <div style={{ width: 18, height: 18, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <TrendingUp size={12} color="#000080" />
+          </div>
+          <span style={{ fontSize: 12, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Accurise Consulting</span>
+        </div>
 
-              <nav className="space-y-2">
-                {role === 'customer' && (
-                  <>
-                    <SidebarItem icon={LayoutDashboard} label="Overview" active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} />
-                    <SidebarItem icon={MessageSquare} label="AI Advisor" active={activeTab === 'advisor'} onClick={() => setActiveTab('advisor')} />
-                    <SidebarItem icon={FileText} label="Document Vault" active={activeTab === 'vault'} onClick={() => setActiveTab('vault')} />
-                    <SidebarItem icon={CalendarDays} label="Scheduler" active={activeTab === 'scheduler'} onClick={() => setActiveTab('scheduler')} />
-                  </>
-                )}
-                {role === 'employee' && (
-                  <>
-                    <SidebarItem icon={Briefcase} label="Portfolio" active={activeTab === 'portfolio'} onClick={() => setActiveTab('portfolio')} />
-                    <SidebarItem icon={MessageSquare} label="AI Advisor" active={activeTab === 'advisor'} onClick={() => setActiveTab('advisor')} />
-                    <SidebarItem icon={AlertTriangle} label="Risk Matrix" active={activeTab === 'risks'} onClick={() => setActiveTab('risks')} />
-                    <SidebarItem icon={Calculator} label="Cost Estimator" active={activeTab === 'estimator'} onClick={() => setActiveTab('estimator')} />
-                  </>
-                )}
-                {role === 'admin' && (
-                  <>
-                    <SidebarItem icon={Shield} label="Admin Panel" active={activeTab === 'admin'} onClick={() => setActiveTab('admin')} />
-                    <SidebarItem icon={Users} label="Users" active={activeTab === 'admin-users'} onClick={() => setActiveTab('admin-users')} />
-                    <SidebarItem icon={Settings} label="System" active={activeTab === 'admin-system'} onClick={() => setActiveTab('admin-system')} />
-                  </>
-                )}
-                {role === 'executive' && (
-                  <>
-                    <SidebarItem icon={Award} label="Master View" active={activeTab === 'executive'} onClick={() => setActiveTab('executive')} />
-                    <SidebarItem icon={Briefcase} label="Portfolio" active={activeTab === 'portfolio'} onClick={() => setActiveTab('portfolio')} />
-                    <SidebarItem icon={TrendingUp} label="Strategic" active={activeTab === 'strategic'} onClick={() => setActiveTab('strategic')} />
-                  </>
-                )}
-              </nav>
-            </div>
+        {/* Separator */}
+        <div style={{ width: 1, height: 18, background: '#6080b0', marginRight: 4 }} />
 
-            <div className="mt-auto p-6 border-t border-slate-100">
-              <div className="bg-slate-50 p-4 rounded-2xl">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
-                    <ArrowUpRight size={16} />
-                  </div>
-                  <p className="text-xs font-semibold text-slate-700">Pro Version</p>
-                </div>
-                <p className="text-[11px] text-slate-500 leading-relaxed mb-3">
-                  Unlock advanced visualization and multi-project tracking.
-                </p>
-                <button className="w-full py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors">
-                  Upgrade Now
-                </button>
-              </div>
-            </div>
-          </motion.aside>
-        )}
-      </AnimatePresence>
+        {/* Project name */}
+        <span style={{ fontSize: 10, color: '#c0d8f0', fontFamily: 'Tahoma' }}>
+          {MOCK_PROJECT.name}
+        </span>
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0 relative">
-        {/* Header */}
-        <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0">
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 hover:bg-slate-100 rounded-lg text-slate-500 transition-colors"
+        {/* Flex spacer */}
+        <div style={{ flex: 1 }} />
+
+        {/* Role switcher */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <span style={{ fontSize: 10, color: '#c0d8f0', marginRight: 4, fontFamily: 'Tahoma' }}>Role:</span>
+          {(['customer', 'employee', 'executive', 'admin'] as UserRole[]).map((r) => (
+            <button
+              key={r}
+              onClick={() => {
+                setRole(r);
+                setActiveTab(r === 'customer' ? 'overview' : r === 'employee' ? 'portfolio' : r === 'executive' ? 'executive' : 'admin');
+              }}
+              style={{
+                padding: '1px 6px',
+                fontSize: 10,
+                fontFamily: 'Tahoma',
+                background: role === r ? '#ffffff' : '#5080b0',
+                color: role === r ? '#000080' : '#ffffff',
+                border: '1px solid',
+                borderColor: role === r ? '#404040 #ffffff #ffffff #404040' : '#6090c0 #2040a0 #2040a0 #6090c0',
+                cursor: 'pointer',
+                fontWeight: role === r ? 'bold' : 'normal'
+              }}
             >
-              {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+              {r}
             </button>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">{MOCK_PROJECT.name}</h2>
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Clock size={12} />
-                <span>Last updated 2 hours ago</span>
+          ))}
+        </div>
+
+        {/* User info */}
+        <div style={{ 
+          display: 'flex', alignItems: 'center', gap: 4,
+          marginLeft: 8, paddingLeft: 8,
+          borderLeft: '1px solid #6080b0'
+        }}>
+          <div style={{ 
+            width: 20, height: 20, 
+            background: '#ffffff', 
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 9, fontWeight: 'bold', color: '#000080',
+            overflow: 'hidden'
+          }}>
+            {role === 'executive' ? (
+              <img src={profilePhoto} alt="BB" style={{ width: '100%', height: '100%', objectFit: 'cover' }} referrerPolicy="no-referrer" />
+            ) : 'AK'}
+          </div>
+          <span style={{ fontSize: 10, color: 'white', fontFamily: 'Tahoma' }}>
+            {role === 'executive' ? 'Berkay Baykal' : 'Archana K.'}
+          </span>
+        </div>
+      </div>
+
+      {/* Main content area */}
+      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        {/* Sidebar */}
+        {sidebarOpen && (
+          <div style={{ 
+            width: 180, 
+            background: '#d4d0c8',
+            borderRight: '2px solid #808080',
+            display: 'flex',
+            flexDirection: 'column',
+            flexShrink: 0,
+            overflow: 'hidden'
+          }}>
+            {/* Sidebar header */}
+            <div style={{
+              background: '#808080',
+              padding: '2px 6px',
+              fontSize: 10,
+              fontWeight: 'bold',
+              color: 'white',
+              fontFamily: 'Tahoma',
+              userSelect: 'none'
+            }}>
+              Navigation
+            </div>
+            
+            {/* Nav items */}
+            <div style={{ flex: 1, overflowY: 'auto', padding: '4px 0' }}>
+              {navItems[role].map(item => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '4px 8px',
+                      background: isActive ? '#0a246a' : 'transparent',
+                      color: isActive ? 'white' : '#000000',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      fontFamily: 'Tahoma',
+                      fontSize: 11,
+                      fontWeight: isActive ? 'bold' : 'normal'
+                    }}
+                  >
+                    <Icon size={14} color={isActive ? 'white' : '#000080'} />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* System info panel */}
+            <div style={{ borderTop: '1px solid #808080', padding: 8 }}>
+              <div className="win-sunken" style={{ background: '#fff', padding: '4px 6px', fontSize: 10, fontFamily: 'Tahoma' }}>
+                <div style={{ fontWeight: 'bold', color: '#000080', marginBottom: 4 }}>Pro Version</div>
+                <div style={{ color: '#808080', marginBottom: 6, lineHeight: 1.4 }}>Advanced visualization &amp; multi-project tracking.</div>
+                <WinBtn style={{ width: '100%', fontSize: 10 }}>Upgrade Now</WinBtn>
               </div>
             </div>
           </div>
+        )}
 
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
-              {(['customer', 'employee', 'executive', 'admin'] as UserRole[]).map((r) => (
-                <button
-                  key={r}
-                  onClick={() => {
-                    setRole(r);
-                    setActiveTab(r === 'customer' ? 'overview' : r === 'employee' ? 'portfolio' : r === 'executive' ? 'executive' : 'admin');
-                  }}
-                  className={cn(
-                    "px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all",
-                    role === r ? "bg-white text-orange-500 shadow-sm" : "text-slate-500 hover:text-slate-700"
-                  )}
-                >
-                  {r}
-                </button>
-              ))}
+        {/* Content area */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {/* Toolbar / Header bar */}
+          <div style={{
+            background: '#d4d0c8',
+            borderBottom: '2px solid #808080',
+            padding: '3px 6px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            flexShrink: 0
+          }}>
+            {/* Sidebar toggle */}
+            <WinBtn onClick={() => setSidebarOpen(!sidebarOpen)} style={{ minWidth: 30, padding: '1px 4px' }}>
+              {sidebarOpen ? '◀' : '▶'}
+            </WinBtn>
+
+            <div style={{ width: 1, height: 18, background: '#808080' }} />
+
+            {/* Breadcrumb */}
+            <div className="win-sunken" style={{ 
+              background: '#fff', padding: '2px 8px', 
+              flex: 1, maxWidth: 400,
+              display: 'flex', alignItems: 'center', gap: 4,
+              fontSize: 11, fontFamily: 'Tahoma'
+            }}>
+              <HardDrive size={10} color="#000080" />
+              <span style={{ color: '#000080' }}>Accurise</span>
+              <span style={{ color: '#808080' }}>\</span>
+              <span style={{ color: '#000080', fontWeight: 'bold' }}>{activeTab}</span>
             </div>
-            <div className="flex items-center gap-4 pl-6 border-l border-slate-200">
-              <div className="text-right hidden sm:block">
-                <p className="text-xs font-bold text-slate-900">{role === 'executive' ? 'Berkay Baykal' : 'Archana K.'}</p>
-                <p className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">{role}</p>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-slate-200 overflow-hidden">
-                {role === 'executive' ? (
-                  <img 
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100&h=100" 
-                    alt="BB" 
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : 'AK'}
-              </div>
+
+            <div style={{ width: 1, height: 18, background: '#808080' }} />
+
+            {/* Project info */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontFamily: 'Tahoma' }}>
+              <span style={{ color: '#808080' }}>Project:</span>
+              <span style={{ fontWeight: 'bold', color: '#000080' }}>{MOCK_PROJECT.name}</span>
+              <span style={{ color: '#808080', fontSize: 10 }}>|</span>
+              <Clock size={10} color="#808080" />
+              <span style={{ color: '#808080', fontSize: 10 }}>Last updated 2h ago</span>
             </div>
           </div>
-        </header>
 
-        {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-8">
-          <AnimatePresence mode="wait">
+          {/* Scrollable page content */}
+          <div style={{ flex: 1, overflowY: 'auto', padding: 8 }}>
             {activeTab === 'overview' && (
-              <motion.div
-                key="overview"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                className="space-y-8"
-              >
-                {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  <StatCard 
-                    title="Total Budget" 
-                    value="$12.5M" 
-                    change="+2.4%" 
-                    icon={DollarSign} 
-                    trend="up" 
-                  />
-                  <StatCard 
-                    title="Actual Spent" 
-                    value="$8.45M" 
-                    change="-1.2%" 
-                    icon={TrendingUp} 
-                    trend="down" 
-                  />
-                  <StatCard 
-                    title="Progress" 
-                    value="68%" 
-                    change="+5.0%" 
-                    icon={BarChart3} 
-                    trend="up" 
-                  />
-                  <StatCard 
-                    title="Active Risks" 
-                    value="4" 
-                    change="0" 
-                    icon={AlertTriangle} 
-                    trend="up" 
-                  />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {/* Stats */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+                  <StatCard title="Total Budget" value="$12.5M" change="+2.4%" icon={DollarSign} trend="up" />
+                  <StatCard title="Actual Spent" value="$8.45M" change="-1.2%" icon={TrendingUp} trend="down" />
+                  <StatCard title="Progress" value="68%" change="+5.0%" icon={BarChart3} trend="up" />
+                  <StatCard title="Active Risks" value="4" change="0" icon={AlertTriangle} trend="up" />
                 </div>
 
-                {/* Charts Row */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  {/* Main Cost Chart */}
-                  <div className="lg:col-span-2 bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-                    <div className="flex justify-between items-center mb-8">
-                      <div>
-                        <h3 className="text-lg font-bold text-slate-900">Budget vs Actual</h3>
-                        <p className="text-sm text-slate-500">Monthly expenditure tracking</p>
+                {/* Charts */}
+                <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 6 }}>
+                  <div className="win-window" style={{ padding: 0 }}>
+                    <div style={{ background: 'linear-gradient(to right, #0a246a, #3a6ea5)', padding: '3px 6px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <BarChart3 size={12} color="white" />
+                        <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Budget vs Actual</span>
                       </div>
-                      <select className="bg-slate-50 border-none text-xs font-bold rounded-lg px-3 py-2 text-slate-600 focus:ring-2 focus:ring-orange-500">
+                      <select className="win-select" style={{ fontSize: 10, padding: '0 2px', height: 16 }}>
                         <option>Last 6 Months</option>
                         <option>Year to Date</option>
                       </select>
                     </div>
-                    <div className="h-[300px] w-full">
+                    <div style={{ padding: 6, height: 220 }}>
                       <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={COST_DATA}>
                           <defs>
-                            <linearGradient id="colorBudget" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#f97316" stopOpacity={0.1}/>
-                              <stop offset="95%" stopColor="#f97316" stopOpacity={0}/>
+                            <linearGradient id="colorBudget2k" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#000080" stopOpacity={0.3}/>
+                              <stop offset="95%" stopColor="#000080" stopOpacity={0.05}/>
                             </linearGradient>
-                            <linearGradient id="colorActual" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.1}/>
-                              <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                            <linearGradient id="colorActual2k" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#800000" stopOpacity={0.3}/>
+                              <stop offset="95%" stopColor="#800000" stopOpacity={0.05}/>
                             </linearGradient>
                           </defs>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                          <XAxis 
-                            dataKey="month" 
-                            axisLine={false} 
-                            tickLine={false} 
-                            tick={{ fontSize: 12, fill: '#64748b' }}
-                            dy={10}
-                          />
-                          <YAxis 
-                            axisLine={false} 
-                            tickLine={false} 
-                            tick={{ fontSize: 12, fill: '#64748b' }}
-                            tickFormatter={(value) => `$${value/1000}k`}
-                          />
-                          <Tooltip 
-                            contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                          />
-                          <Area type="monotone" dataKey="budget" stroke="#f97316" strokeWidth={3} fillOpacity={1} fill="url(#colorBudget)" />
-                          <Area type="monotone" dataKey="actual" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorActual)" />
+                          <CartesianGrid strokeDasharray="2 2" stroke="#c0c0c0" />
+                          <XAxis dataKey="month" tick={{ fontSize: 9, fontFamily: 'Tahoma', fill: '#000' }} axisLine={false} tickLine={false} dy={4} />
+                          <YAxis tick={{ fontSize: 9, fontFamily: 'Tahoma', fill: '#000' }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${v/1000}k`} />
+                          <Tooltip contentStyle={{ fontSize: 10, fontFamily: 'Tahoma', background: '#d4d0c8', border: '2px solid', borderColor: '#ffffff #404040 #404040 #ffffff', borderRadius: 0 }} />
+                          <Area type="monotone" dataKey="budget" stroke="#000080" strokeWidth={2} fillOpacity={1} fill="url(#colorBudget2k)" name="Budget" />
+                          <Area type="monotone" dataKey="actual" stroke="#800000" strokeWidth={2} fillOpacity={1} fill="url(#colorActual2k)" name="Actual" />
                         </AreaChart>
                       </ResponsiveContainer>
+                    </div>
+                    {/* Legend */}
+                    <div style={{ padding: '0 6px 4px', display: 'flex', gap: 12, fontSize: 10, fontFamily: 'Tahoma' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <div style={{ width: 16, height: 2, background: '#000080' }} />
+                        <span>Budget</span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <div style={{ width: 16, height: 2, background: '#800000' }} />
+                        <span>Actual</span>
+                      </div>
                     </div>
                   </div>
 
                   {/* Risk Distribution */}
-                  <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col">
-                    <h3 className="text-lg font-bold text-slate-900 mb-2">Risk Distribution</h3>
-                    <p className="text-sm text-slate-500 mb-6">By category impact</p>
-                    <div className="h-[240px] w-full relative">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={RISK_DISTRIBUTION}
-                            cx="50%"
-                            cy="50%"
-                            innerRadius={60}
-                            outerRadius={80}
-                            paddingAngle={8}
-                            dataKey="value"
-                          >
-                            {RISK_DISTRIBUTION.map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={entry.color} />
-                            ))}
-                          </Pie>
-                          <Tooltip />
-                        </PieChart>
-                      </ResponsiveContainer>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <span className="text-2xl font-bold text-slate-900">4</span>
-                        <span className="text-[10px] uppercase font-bold text-slate-400">Total Risks</span>
-                      </div>
+                  <div className="win-window" style={{ padding: 0 }}>
+                    <div style={{ background: 'linear-gradient(to right, #0a246a, #3a6ea5)', padding: '3px 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <AlertTriangle size={12} color="white" />
+                      <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Risk Distribution</span>
                     </div>
-                    <div className="mt-auto space-y-3">
-                      {RISK_DISTRIBUTION.map((item) => (
-                        <div key={item.name} className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                            <span className="text-xs font-medium text-slate-600">{item.name}</span>
+                    <div style={{ padding: 6 }}>
+                      <div style={{ height: 160 }}>
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie data={RISK_DISTRIBUTION} cx="50%" cy="50%" innerRadius={40} outerRadius={60} paddingAngle={4} dataKey="value">
+                              {RISK_DISTRIBUTION.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={entry.color} />
+                              ))}
+                            </Pie>
+                            <Tooltip contentStyle={{ fontSize: 10, fontFamily: 'Tahoma', background: '#d4d0c8', border: '2px solid', borderColor: '#ffffff #404040 #404040 #ffffff', borderRadius: 0 }} />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div style={{ marginTop: 4 }}>
+                        {RISK_DISTRIBUTION.map((item) => (
+                          <div key={item.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '2px 0', fontSize: 10, fontFamily: 'Tahoma' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                              <div style={{ width: 10, height: 10, background: item.color, flexShrink: 0 }} />
+                              <span>{item.name}</span>
+                            </div>
+                            <span style={{ fontWeight: 'bold' }}>{item.value}%</span>
                           </div>
-                          <span className="text-xs font-bold text-slate-900">{item.value}%</span>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Timeline Section */}
-                <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-                  <div className="flex justify-between items-center mb-8">
-                    <h3 className="text-lg font-bold text-slate-900">Project Timeline</h3>
-                    <div className="flex items-center gap-4 text-xs font-medium text-slate-500">
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-                        <span>Completed</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-2.5 h-2.5 rounded-full bg-slate-100" />
-                        <span>Remaining</span>
-                      </div>
+                {/* Timeline */}
+                <WinPanel title="Project Timeline" icon={Calendar}>
+                  <div style={{ marginBottom: 8 }}>
+                    <WinProgress value={MOCK_PROJECT.timeline.progress} />
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, fontFamily: 'Tahoma' }}>
+                    <div>
+                      <div style={{ color: '#808080' }}>Start Date</div>
+                      <div style={{ fontWeight: 'bold' }}>{MOCK_PROJECT.timeline.start}</div>
+                    </div>
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ color: '#808080' }}>Current Progress</div>
+                      <div style={{ fontWeight: 'bold', color: '#000080' }}>{MOCK_PROJECT.timeline.progress}%</div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <div style={{ color: '#808080' }}>Target Finish</div>
+                      <div style={{ fontWeight: 'bold' }}>{MOCK_PROJECT.timeline.end}</div>
                     </div>
                   </div>
-                  <div className="space-y-6">
-                    <div className="relative h-4 bg-slate-100 rounded-full overflow-hidden">
-                      <motion.div 
-                        initial={{ width: 0 }}
-                        animate={{ width: `${MOCK_PROJECT.timeline.progress}%` }}
-                        transition={{ duration: 1, ease: "easeOut" }}
-                        className="absolute top-0 left-0 h-full bg-orange-500 rounded-full shadow-sm"
-                      />
-                    </div>
-                    <div className="flex justify-between text-sm font-bold text-slate-900">
-                      <div className="space-y-1">
-                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Start Date</p>
-                        <p>{MOCK_PROJECT.timeline.start}</p>
-                      </div>
-                      <div className="text-center space-y-1">
-                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Current Progress</p>
-                        <p className="text-orange-500">{MOCK_PROJECT.timeline.progress}%</p>
-                      </div>
-                      <div className="text-right space-y-1">
-                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Target Finish</p>
-                        <p>{MOCK_PROJECT.timeline.end}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
+                </WinPanel>
+              </div>
             )}
 
             {activeTab === 'advisor' && (
-              <motion.div
-                key="advisor"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="h-full flex flex-col max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden"
-              >
-                <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-orange-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-orange-100">
-                      <MessageSquare size={24} />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900">Accurise AI Advisor</h3>
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Online</span>
-                      </div>
-                    </div>
+              <div className="win-window" style={{ padding: 0, display: 'flex', flexDirection: 'column', height: 'calc(100vh - 120px)' }}>
+                <div style={{ background: 'linear-gradient(to right, #0a246a, #3a6ea5)', padding: '3px 6px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <MessageSquare size={12} color="white" />
+                    <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Accurise AI Advisor</span>
+                    <div style={{ width: 8, height: 8, background: '#00ff00', display: 'inline-block', marginLeft: 4 }} />
+                    <span style={{ fontSize: 9, color: '#90ff90', fontFamily: 'Tahoma' }}>Online</span>
                   </div>
-                  <button className="p-2 hover:bg-slate-200 rounded-lg text-slate-400 transition-colors">
-                    <Plus size={20} />
-                  </button>
+                  <WinBtn style={{ fontSize: 10, padding: '0 4px', minWidth: 30 }}>+</WinBtn>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                {/* Messages */}
+                <div className="win-sunken" style={{ 
+                  flex: 1, 
+                  overflowY: 'auto', 
+                  background: '#ffffff',
+                  padding: '6px 8px',
+                  fontFamily: 'Tahoma',
+                  fontSize: 11
+                }}>
                   {messages.map((msg, i) => (
-                    <motion.div
+                    <div 
                       key={i}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={cn(
-                        "flex gap-4 max-w-[85%]",
-                        msg.role === 'user' ? "ml-auto flex-row-reverse" : ""
-                      )}
+                      style={{ 
+                        marginBottom: 6,
+                        padding: '4px 8px',
+                        background: msg.role === 'model' ? '#d4d0f8' : '#d4f8d4',
+                        border: '1px solid',
+                        borderColor: msg.role === 'model' ? '#8080c0 #c0c0f0 #c0c0f0 #8080c0' : '#80c080 #c0f0c0 #c0f0c0 #80c080',
+                        maxWidth: '80%',
+                        marginLeft: msg.role === 'user' ? 'auto' : '0'
+                      }}
                     >
-                      <div className={cn(
-                        "w-8 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold",
-                        msg.role === 'user' ? "bg-slate-900 text-white" : "bg-orange-500 text-white"
-                      )}>
-                        {msg.role === 'user' ? 'U' : 'A'}
+                      <div style={{ fontSize: 10, fontWeight: 'bold', color: msg.role === 'model' ? '#000080' : '#006400', marginBottom: 2 }}>
+                        {msg.role === 'model' ? '🤖 Advisor' : '👤 You'}
                       </div>
-                      <div className={cn(
-                        "p-4 rounded-2xl text-sm leading-relaxed",
-                        msg.role === 'user' 
-                          ? "bg-slate-900 text-white rounded-tr-none" 
-                          : "bg-slate-50 text-slate-700 border border-slate-100 rounded-tl-none"
-                      )}>
-                        <div className="prose prose-sm prose-slate max-w-none">
-                          <Markdown>{msg.content}</Markdown>
-                        </div>
+                      <div className="prose prose-sm" style={{ color: '#000' }}>
+                        <Markdown>{msg.content}</Markdown>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                   {isTyping && (
-                    <div className="flex gap-4">
-                      <div className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center text-white">
-                        A
-                      </div>
-                      <div className="bg-slate-50 p-4 rounded-2xl rounded-tl-none border border-slate-100">
-                        <Loader2 className="animate-spin text-orange-500" size={18} />
-                      </div>
+                    <div style={{ display: 'flex', gap: 4, padding: '4px 8px', color: '#808080', fontFamily: 'Tahoma', fontSize: 10 }}>
+                      <span>Advisor is typing</span>
+                      <span>•••</span>
                     </div>
                   )}
                   <div ref={chatEndRef} />
                 </div>
 
-                <form onSubmit={handleSendMessage} className="p-6 bg-slate-50 border-t border-slate-100">
-                  <div className="relative">
+                {/* Input */}
+                <div style={{ padding: '4px 6px', background: '#d4d0c8', borderTop: '1px solid #808080', flexShrink: 0 }}>
+                  <form onSubmit={handleSendMessage} style={{ display: 'flex', gap: 4 }}>
                     <input
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       placeholder="Ask about project risks, budget optimization, or planning..."
-                      className="w-full bg-white border border-slate-200 rounded-2xl px-6 py-4 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm"
+                      className="win-input"
+                      style={{ flex: 1 }}
                     />
-                    <button
-                      type="submit"
-                      disabled={!input.trim() || isTyping}
-                      className="absolute right-2 top-2 bottom-2 px-4 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-orange-200"
-                    >
-                      <Send size={18} />
-                    </button>
-                  </div>
-                </form>
-              </motion.div>
+                    <WinBtn disabled={!input.trim() || isTyping} style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                      <button type="submit" style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 2, fontFamily: 'Tahoma', fontSize: 11, padding: 0 }}>
+                        <Send size={10} /> Send
+                      </button>
+                    </WinBtn>
+                  </form>
+                </div>
+              </div>
             )}
 
             {activeTab === 'estimator' && (
-              <motion.div
-                key="estimator"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="max-w-5xl mx-auto space-y-8"
-              >
-                <div className="flex justify-between items-end">
-                  <div>
-                    <h2 className="text-3xl font-bold text-slate-900">Cost Estimator</h2>
-                    <p className="text-slate-500">Calculate preliminary project costs based on Accurise benchmarks.</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="win-window" style={{ padding: 0 }}>
+                  <div style={{ background: 'linear-gradient(to right, #0a246a, #3a6ea5)', padding: '3px 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <Calculator size={12} color="white" />
+                    <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Cost Estimator</span>
                   </div>
-                  <button className="flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors shadow-lg">
-                    <Plus size={18} />
-                    <span>Save Estimate</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm space-y-8">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="space-y-3">
-                          <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Project Type</label>
-                          <select className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500">
-                            <option>Residential High-Rise</option>
-                            <option>Commercial Office</option>
-                            <option>Industrial Warehouse</option>
-                            <option>Infrastructure/Roads</option>
-                          </select>
+                  <div style={{ padding: 8, display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 8 }}>
+                    {/* Left: inputs */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div className="win-group" style={{ position: 'relative' }}>
+                        <span className="win-group-label">Project Parameters</span>
+                        <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                          <div>
+                            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Project Type:</label>
+                            <select className="win-select" style={{ width: '100%' }}>
+                              <option>Residential High-Rise</option>
+                              <option>Commercial Office</option>
+                              <option>Industrial Warehouse</option>
+                              <option>Infrastructure/Roads</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label style={{ display: 'block', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 2 }}>Total Area (sq. ft.):</label>
+                            <input type="number" defaultValue={150000} className="win-input" />
+                          </div>
                         </div>
-                        <div className="space-y-3">
-                          <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Area (sq. ft.)</label>
-                          <input type="number" defaultValue={150000} className="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500" />
-                        </div>
-                      </div>
-
-                      <div className="space-y-6">
-                        <div className="flex justify-between items-center">
-                          <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Quality Grade</label>
-                          <span className="text-xs font-bold text-orange-500">Premium</span>
-                        </div>
-                        <input type="range" className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-orange-500" />
-                        <div className="flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-tighter">
-                          <span>Economy</span>
-                          <span>Standard</span>
-                          <span>Premium</span>
-                          <span>Luxury</span>
+                        <div style={{ marginTop: 8 }}>
+                          <label style={{ fontSize: 11, fontFamily: 'Tahoma' }}>Quality Grade:</label>
+                          <input type="range" style={{ width: '100%', marginTop: 4 }} />
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, fontFamily: 'Tahoma', color: '#808080' }}>
+                            <span>Economy</span>
+                            <span>Standard</span>
+                            <span>Premium</span>
+                            <span>Luxury</span>
+                          </div>
                         </div>
                       </div>
-
-                      <div className="pt-6 border-t border-slate-100">
-                        <h4 className="text-sm font-bold text-slate-900 mb-6">Additional Factors</h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="win-group" style={{ position: 'relative' }}>
+                        <span className="win-group-label">Additional Factors</span>
+                        <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
                           {[
                             "Seismic Reinforcement",
                             "Smart Building Systems",
@@ -2634,147 +2048,113 @@ export default function App() {
                             "Mixed-Use Retail",
                             "Rooftop Amenities"
                           ].map((feature, i) => (
-                            <label key={i} className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors group">
-                              <div className="w-5 h-5 rounded border-2 border-slate-300 flex items-center justify-center group-hover:border-orange-500 transition-colors">
-                                <CheckCircle2 size={14} className="text-orange-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-                              </div>
-                              <span className="text-xs font-medium text-slate-700">{feature}</span>
+                            <label key={i} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontFamily: 'Tahoma', cursor: 'pointer', padding: '2px 0' }}>
+                              <input type="checkbox" style={{ cursor: 'pointer' }} />
+                              {feature}
                             </label>
                           ))}
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="space-y-6">
-                    <div className="bg-slate-900 text-white p-8 rounded-3xl shadow-xl shadow-slate-200 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full -mr-16 -mt-16 blur-3xl" />
-                      <h3 className="text-lg font-bold mb-6">Estimated Total</h3>
-                      <div className="space-y-1 mb-8">
-                        <p className="text-4xl font-bold">$14.2M</p>
-                        <p className="text-slate-400 text-xs">+/- 15% Accuracy Range</p>
+                    {/* Right: estimate result */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div className="win-window" style={{ padding: 0 }}>
+                        <div style={{ background: 'linear-gradient(to right, #0a246a, #3a6ea5)', padding: '3px 6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <DollarSign size={12} color="white" />
+                          <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Estimated Total</span>
+                        </div>
+                        <div style={{ padding: 12 }}>
+                          <div style={{ fontSize: 28, fontWeight: 'bold', color: '#000080', fontFamily: 'Tahoma', marginBottom: 2 }}>$14.2M</div>
+                          <div style={{ fontSize: 10, color: '#808080', fontFamily: 'Tahoma', marginBottom: 12 }}>+/- 15% Accuracy Range</div>
+                          <div style={{ borderTop: '1px solid #808080', paddingTop: 8 }}>
+                            {[
+                              { label: 'Base Construction', val: '$11.8M' },
+                              { label: 'Soft Costs (Fees/Permits)', val: '$1.4M' },
+                              { label: 'Contingency (8%)', val: '$1.0M' }
+                            ].map(row => (
+                              <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontFamily: 'Tahoma', marginBottom: 4 }}>
+                                <span style={{ color: '#808080' }}>{row.label}</span>
+                                <span style={{ fontWeight: 'bold' }}>{row.val}</span>
+                              </div>
+                            ))}
+                          </div>
+                          <div style={{ marginTop: 8 }}>
+                            <WinBtn style={{ width: '100%' }}>Generate PDF Report</WinBtn>
+                          </div>
+                        </div>
                       </div>
-                      
-                      <div className="space-y-4 mb-8">
-                        <div className="flex justify-between text-sm">
-                          <span className="text-slate-400">Base Construction</span>
-                          <span className="font-bold">$11.8M</span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-slate-400">Soft Costs (Fees/Permits)</span>
-                          <span className="font-bold">$1.4M</span>
-                        </div>
-                        <div className="flex justify-between text-sm">
-                          <span className="text-slate-400">Contingency (8%)</span>
-                          <span className="font-bold">$1.0M</span>
-                        </div>
-                      </div>
-
-                      <button className="w-full py-4 bg-orange-500 text-white rounded-2xl font-bold hover:bg-orange-600 transition-all shadow-lg shadow-orange-900/20">
-                        Generate PDF Report
-                      </button>
-                    </div>
-
-                    <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
-                      <h4 className="text-sm font-bold text-slate-900 mb-4">Market Insights</h4>
-                      <div className="space-y-4">
-                        <div className="flex items-start gap-3">
-                          <TrendingUp size={16} className="text-orange-500 mt-0.5" />
-                          <p className="text-xs text-slate-600 leading-relaxed">
-                            <span className="font-bold text-slate-900">Price Alert:</span> Concrete prices in your region have risen 4% this quarter.
-                          </p>
-                        </div>
-                        <div className="flex items-start gap-3">
-                          <Calendar size={16} className="text-blue-500 mt-0.5" />
-                          <p className="text-xs text-slate-600 leading-relaxed">
-                            <span className="font-bold text-slate-900">Timeline:</span> Average permit processing time is currently 14 weeks.
-                          </p>
+                      <div className="win-group" style={{ position: 'relative' }}>
+                        <span className="win-group-label">Market Insights</span>
+                        <div style={{ marginTop: 8, fontSize: 11, fontFamily: 'Tahoma' }}>
+                          <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+                            <TrendingUp size={14} color="#800000" style={{ flexShrink: 0, marginTop: 1 }} />
+                            <div><strong>Price Alert:</strong> Concrete prices in your region have risen 4% this quarter.</div>
+                          </div>
+                          <div style={{ display: 'flex', gap: 6 }}>
+                            <Calendar size={14} color="#000080" style={{ flexShrink: 0, marginTop: 1 }} />
+                            <div><strong>Timeline:</strong> Average permit processing time is currently 14 weeks.</div>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {activeTab === 'risks' && (
-              <motion.div
-                key="risks"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                className="space-y-8"
-              >
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h2 className="text-3xl font-bold text-slate-900">Risk Matrix</h2>
-                    <p className="text-slate-500">Identify and mitigate project uncertainties.</p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="win-window" style={{ padding: 0 }}>
+                  <div style={{ background: 'linear-gradient(to right, #0a246a, #3a6ea5)', padding: '3px 6px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <AlertTriangle size={12} color="white" />
+                      <span style={{ fontSize: 11, fontWeight: 'bold', color: 'white', fontFamily: 'Tahoma' }}>Risk Matrix</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                      <WinBtn style={{ fontSize: 10, padding: '1px 6px' }}>Export CSV</WinBtn>
+                      <WinBtn style={{ fontSize: 10, padding: '1px 6px' }}>Add New Risk</WinBtn>
+                    </div>
                   </div>
-                  <div className="flex gap-3">
-                    <button className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors">
-                      Export CSV
-                    </button>
-                    <button className="px-4 py-2 bg-orange-500 text-white rounded-xl text-xs font-bold hover:bg-orange-600 transition-colors shadow-lg shadow-orange-100">
-                      Add New Risk
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                  <div className="lg:col-span-3">
-                    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                      <table className="w-full text-left">
+                  <div style={{ padding: 6, display: 'grid', gridTemplateColumns: '3fr 1fr', gap: 8 }}>
+                    <div>
+                      <table className="win-table">
                         <thead>
-                          <tr className="bg-slate-50 border-b border-slate-100">
-                            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Project</th>
-                            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Risk Description</th>
-                            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Category</th>
-                            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Impact</th>
-                            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Probability</th>
-                            <th className="px-6 py-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Action</th>
+                          <tr>
+                            <th>Project</th>
+                            <th>Risk Description</th>
+                            <th>Category</th>
+                            <th>Impact</th>
+                            <th>Probability</th>
+                            <th></th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50">
+                        <tbody>
                           {projects.flatMap(project => project.risks.map(risk => ({ ...risk, projectName: project.name, projectId: project.id }))).map((risk) => (
-                            <tr key={`${risk.projectId}-${risk.id}`} className="hover:bg-slate-50/50 transition-colors">
-                              <td className="px-6 py-5">
-                                <p className="text-xs font-bold text-slate-500">{risk.projectName}</p>
+                            <tr key={`${risk.projectId}-${risk.id}`}>
+                              <td style={{ fontSize: 10, fontFamily: 'Tahoma', color: '#808080' }}>{risk.projectName}</td>
+                              <td style={{ fontFamily: 'Tahoma', fontSize: 11 }}>{risk.description}</td>
+                              <td><WinBadge text={risk.category} /></td>
+                              <td>
+                                <div style={{ 
+                                  width: 10, height: 10,
+                                  background: risk.impact === 'High' ? '#800000' : risk.impact === 'Medium' ? '#808000' : '#008000'
+                                }} />
                               </td>
-                              <td className="px-6 py-5">
-                                <p className="text-sm font-bold text-slate-900">{risk.description}</p>
+                              <td>
+                                <div style={{ 
+                                  width: 10, height: 10,
+                                  background: risk.probability === 'High' ? '#800000' : risk.probability === 'Medium' ? '#808000' : '#008000'
+                                }} />
                               </td>
-                              <td className="px-6 py-5">
-                                <span className={cn(
-                                  "px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider",
-                                  risk.category === 'Financial' ? "bg-orange-50 text-orange-600" :
-                                  risk.category === 'Technical' ? "bg-emerald-50 text-emerald-600" :
-                                  risk.category === 'Operational' ? "bg-blue-50 text-blue-600" : "bg-rose-50 text-rose-600"
-                                )}>
-                                  {risk.category}
-                                </span>
-                              </td>
-                              <td className="px-6 py-5 text-center">
-                                <div className="flex justify-center">
-                                  <div className={cn(
-                                    "w-2.5 h-2.5 rounded-full",
-                                    risk.impact === 'High' ? "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.4)]" :
-                                    risk.impact === 'Medium' ? "bg-orange-500" : "bg-emerald-500"
-                                  )} />
-                                </div>
-                              </td>
-                              <td className="px-6 py-5 text-center">
-                                <div className="flex justify-center">
-                                  <div className={cn(
-                                    "w-2.5 h-2.5 rounded-full",
-                                    risk.probability === 'High' ? "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.4)]" :
-                                    risk.probability === 'Medium' ? "bg-orange-500" : "bg-emerald-500"
-                                  )} />
-                                </div>
-                              </td>
-                              <td className="px-6 py-5 text-right">
+                              <td>
                                 <button 
                                   onClick={() => setMitigatingProjectId(risk.projectId)}
-                                  className="text-xs font-bold text-orange-500 hover:text-orange-600"
+                                  style={{ 
+                                    background: 'none', border: 'none', cursor: 'pointer',
+                                    color: '#0000ff', fontFamily: 'Tahoma', fontSize: 10,
+                                    textDecoration: 'underline'
+                                  }}
                                 >
                                   Mitigate
                                 </button>
@@ -2784,57 +2164,67 @@ export default function App() {
                         </tbody>
                       </table>
                     </div>
-                  </div>
-
-                  <div className="space-y-6">
-                    <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-                      <h3 className="text-lg font-bold text-slate-900 mb-6">Heat Map</h3>
-                      <div className="grid grid-cols-3 grid-rows-3 gap-2 aspect-square">
-                        {[...Array(9)].map((_, i) => {
-                          const row = Math.floor(i / 3);
-                          const col = i % 3;
-                          let color = "bg-slate-50";
-                          if (row === 0 && col === 2) color = "bg-rose-500";
-                          else if (row === 0 && col === 1 || row === 1 && col === 2) color = "bg-orange-500";
-                          else if (row === 1 && col === 1 || row === 0 && col === 0 || row === 2 && col === 2) color = "bg-amber-400";
-                          else color = "bg-emerald-400";
-                          
-                          return (
-                            <div key={i} className={cn("rounded-lg flex items-center justify-center text-white font-bold text-xs", color)}>
-                              {(row === 0 && col === 2) ? "2" : (row === 1 && col === 2) ? "1" : (row === 2 && col === 0) ? "1" : ""}
-                            </div>
-                          );
-                        })}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div className="win-group" style={{ position: 'relative' }}>
+                        <span className="win-group-label">Heat Map</span>
+                        <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 2 }}>
+                          {[...Array(9)].map((_, i) => {
+                            const row = Math.floor(i / 3);
+                            const col = i % 3;
+                            let color = '#c0e0c0';
+                            if (row === 0 && col === 2) color = '#800000';
+                            else if ((row === 0 && col === 1) || (row === 1 && col === 2)) color = '#c04040';
+                            else if ((row === 1 && col === 1) || (row === 0 && col === 0) || (row === 2 && col === 2)) color = '#808000';
+                            else color = '#408040';
+                            return (
+                              <div key={i} style={{ 
+                                height: 30,
+                                background: color,
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                color: 'white', fontSize: 10, fontWeight: 'bold', fontFamily: 'Tahoma',
+                                border: '1px solid rgba(0,0,0,0.2)'
+                              }}>
+                                {(row === 0 && col === 2) ? '2' : (row === 1 && col === 2) ? '1' : (row === 2 && col === 0) ? '1' : ''}
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9, fontFamily: 'Tahoma', color: '#808080', marginTop: 4 }}>
+                          <span>Low Impact</span>
+                          <span>High Impact</span>
+                        </div>
                       </div>
-                      <div className="mt-6 flex justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                        <span>Low Impact</span>
-                        <span>High Impact</span>
+                      <div style={{ 
+                        padding: 8, 
+                        background: '#fff0d0',
+                        border: '1px solid #c0a000',
+                        fontSize: 11, fontFamily: 'Tahoma'
+                      }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 'bold', color: '#800000', marginBottom: 4 }}>
+                          <AlertTriangle size={14} /> Critical Alert
+                        </div>
+                        <div style={{ color: '#604000', lineHeight: 1.5 }}>
+                          Two high-impact risks identified in the last 48 hours. Immediate mitigation planning recommended.
+                        </div>
                       </div>
-                    </div>
-
-                    <div className="bg-orange-50 p-6 rounded-3xl border border-orange-100">
-                      <div className="flex items-center gap-3 mb-4 text-orange-600">
-                        <AlertTriangle size={20} />
-                        <h4 className="text-sm font-bold">Critical Alert</h4>
-                      </div>
-                      <p className="text-xs text-orange-800 leading-relaxed">
-                        Two high-impact risks have been identified in the last 48 hours. Accurise recommends immediate mitigation planning for labor shortages.
-                      </p>
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {activeTab === 'portfolio' && (
-              <div className="space-y-6">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {selectedProjectId && previousTab === 'executive' && (
                   <button 
                     onClick={handleBackToExecutive}
-                    className="flex items-center gap-2 text-slate-500 hover:text-slate-900 font-bold text-xs uppercase tracking-widest mb-4 transition-colors"
+                    style={{ 
+                      background: 'none', border: 'none', cursor: 'pointer',
+                      color: '#0000ff', fontFamily: 'Tahoma', fontSize: 11,
+                      textDecoration: 'underline', textAlign: 'left', marginBottom: 4
+                    }}
                   >
-                    <ArrowLeft size={16} />
-                    Back to Executive Dashboard
+                    ← Back to Executive Dashboard
                   </button>
                 )}
                 <PortfolioView 
@@ -2864,22 +2254,120 @@ export default function App() {
                 }}
               />
             )}
-          </AnimatePresence>
+          </div>
         </div>
+      </div>
 
-        <ProjectDetailModal 
-          isOpen={isProjectDetailModalOpen}
-          onClose={() => setIsProjectDetailModalOpen(false)}
-          project={selectedProjectForDetail}
-          onAddUpdate={handleAddStatusUpdate}
-        />
+      {/* Windows 2000 Taskbar at bottom */}
+      <div style={{ 
+        background: 'linear-gradient(to bottom, #3060b0, #1840a0)',
+        height: 30,
+        display: 'flex',
+        alignItems: 'center',
+        padding: '0 4px',
+        gap: 4,
+        flexShrink: 0,
+        borderTop: '2px solid #5080c0'
+      }}>
+        {/* Start button */}
+        <button style={{
+          background: 'linear-gradient(to bottom, #4a8a4a, #2a6a2a)',
+          color: 'white',
+          border: '2px solid',
+          borderColor: '#80c080 #206020 #206020 #80c080',
+          padding: '2px 10px',
+          fontFamily: 'Tahoma',
+          fontSize: 11,
+          fontWeight: 'bold',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+          height: 22
+        }}>
+          <div style={{ width: 12, height: 12, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Monitor size={9} color="#000080" />
+          </div>
+          Start
+        </button>
 
-        <NewProjectModal 
-          isOpen={isNewProjectModalOpen} 
-          onClose={() => setIsNewProjectModalOpen(false)}
-          onAdd={(newProject) => setProjects([...projects, newProject])}
+        {/* Divider */}
+        <div style={{ width: 1, height: 20, background: '#5080c0', marginRight: 4 }} />
+
+        {/* Active window buttons */}
+        {navItems[role].map(item => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              style={{
+                background: isActive ? 'linear-gradient(to bottom, #2050a0, #3070c0)' : 'linear-gradient(to bottom, #5080c0, #3060a0)',
+                color: 'white',
+                border: '1px solid',
+                borderColor: isActive ? '#8090c0 #2040a0 #2040a0 #8090c0' : '#7090d0 #2050a0 #2050a0 #7090d0',
+                padding: '2px 10px',
+                fontFamily: 'Tahoma',
+                fontSize: 10,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
+                height: 22,
+                minWidth: 80,
+                boxShadow: isActive ? 'inset 1px 1px 0 rgba(0,0,0,0.3)' : 'none'
+              }}
+            >
+              <Icon size={10} color="white" />
+              {item.label}
+            </button>
+          );
+        })}
+
+        {/* Spacer */}
+        <div style={{ flex: 1 }} />
+
+        {/* System tray */}
+        <div style={{ 
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: 'rgba(0,0,0,0.2)',
+          padding: '2px 8px',
+          borderLeft: '1px solid #5080c0',
+          fontSize: 10, fontFamily: 'Tahoma', color: '#c0d8f0'
+        }}>
+          <Cpu size={10} color="#90b0e0" />
+          <span>Accurise v2.0</span>
+          <span>|</span>
+          <Clock size={10} color="#90b0e0" />
+          <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+        </div>
+      </div>
+
+      {/* Modals */}
+      <ProjectDetailModal 
+        isOpen={isProjectDetailModalOpen}
+        onClose={() => setIsProjectDetailModalOpen(false)}
+        project={selectedProjectForDetail}
+        onAddUpdate={handleAddStatusUpdate}
+      />
+
+      <NewProjectModal 
+        isOpen={isNewProjectModalOpen} 
+        onClose={() => setIsNewProjectModalOpen(false)}
+        onAdd={(newProject) => setProjects([...projects, newProject])}
+      />
+
+      {mitigatingProjectId && (
+        <RiskMitigationModal
+          isOpen={!!mitigatingProjectId}
+          onClose={() => setMitigatingProjectId(null)}
+          project={projects.find(p => p.id === mitigatingProjectId) || null}
+          onUpdateProject={(updatedProject) => {
+            setProjects(prev => prev.map(p => p.id === updatedProject.id ? updatedProject : p));
+          }}
         />
-      </main>
+      )}
     </div>
   );
 }
